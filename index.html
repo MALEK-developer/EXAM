@@ -51,6 +51,7 @@
       box-sizing: border-box;
     }
 
+    html { font-size: var(--font-size); }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -625,7 +626,21 @@
         color: #000;
       }
     }
-  </style>
+  
+    .grid-2 { grid-template-columns: repeat(auto-fit,minmax(min(100%,250px),1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); }
+    .grid, .grid > *, .card, .lesson-section, .callout, .main, .topbar-left, .topbar-right, .mode-switch { min-width:0; max-width:100%; }
+    .card, .lesson-section, .callout, .badge, .nav-btn, td, th, .breadcrumbs { overflow-wrap:anywhere; }
+    .btn, .badge, .mode-switch button { white-space:normal; max-width:100%; overflow-wrap:anywhere; }
+    .mode-switch { flex-wrap:wrap; }
+    .table-wrap, .code-block pre { max-width:100%; overflow-x:auto; }
+    pre { white-space:pre; overflow-x:auto; max-width:100%; }
+    textarea, input, select { max-width:100%; font-size:1rem; }
+    img, svg { max-width:100%; }
+    .nav-btn > span { min-width:0; }
+    #translation-status { padding: 0.35rem 0.75rem; font-size:.8rem; color:var(--muted); }
+    @media(max-width:480px) { .topbar { position:relative; } .sidebar { max-width:90vw; } .grid { grid-template-columns:minmax(0,1fr); } }
+</style>
 </head>
 
 <body>
@@ -665,6 +680,7 @@
           <button class="btn sm" onclick="window.print()">Print</button>
         </div>
       </header>
+      <div id="translation-status" role="status" hidden></div>
 
       <main class="main" id="main">
         <div class="breadcrumbs" id="breadcrumbs"></div>
@@ -1075,6 +1091,28 @@
       }
     ];
 
+
+    // Expanded study notes. Existing lesson IDs remain stable for saved progress.
+    const EXPANDED_NOTES = [["FCO", "1", "Decimal, binary, octal and hexadecimal", "Positional notation uses a base and powers of that base. Two-state devices represent 0 and 1. Convert integers by repeated division by the target base and read remainders backwards.", "45 = 101101\u2082 = 55\u2088 = 2D\u2081\u2086; 101101\u2082 = 32+8+4+1."], ["FCO", "1", "Binary addition, subtraction and complements", "Binary addition carries when the sum reaches two. For n-bit two\u2019s complement, invert all bits and add one. Subtract by adding the complement and discarding the final carry. Other bases use radix and diminished-radix complements.", "8-bit 5 = 00000101; -5 = 11111011. 7 + (-5) = 00000010 after discarding carry."], ["FCO", "1", "Logic gates and expression evaluation", "AND is logical multiplication, OR is logical addition, NOT complements. Evaluate parentheses first. NAND and NOR are universal because either alone can construct NOT, AND and OR.", "A=1,B=0: AND=0, OR=1, NAND=1, NOR=0. NAND(A,A)=NOT A."], ["FCO", "2", "Boolean laws, duality and De Morgan", "Identity, null, idempotent, complement, absorption and distributive laws simplify expressions. Duality exchanges AND with OR and 0 with 1. De Morgan complements each operand and exchanges operators.", "A+AB=A; (AB)'=A'+B'; (A+B)'=A'B'."], ["FCO", "2", "SOP, POS and three-variable expressions", "A minterm is a product true for one input row; a maxterm is a sum false for one row. SOP joins minterms for output 1; POS multiplies maxterms for output 0. Connect gates according to the expression.", "F(A,B,C)=\u03a3m(1,3,5,7)=C. Its POS is \u03a0M(0,2,4,6)."], ["FCO", "2", "Karnaugh maps and don't-care conditions", "Arrange 2, 3 or 4 variables in Gray-code order. Group adjacent ones for SOP or zeros for POS in powers of two, including wraparound. Use don't-care cells only when helpful. Remove changing variables.", "\u03a3m(0,2,8,10) in a four-variable map groups four corners, yielding B'D'."], ["FCO", "3", "Computer types, functional units and buses", "Input, memory, ALU, control and output cooperate through address, data and control buses. Software directs hardware. Multiprocessors share resources; multicomputers communicate across separate systems.", "CPU time = instruction count \u00d7 CPI \u00d7 clock period. 10 million instructions at CPI 2 and 1 GHz take 0.02 seconds."], ["FCO", "3", "Fixed and floating point representation", "Fixed point has an implied radix point; floating point uses sign, exponent and significand. IEEE single precision uses 1, 8 and 23 bits respectively. Parity detects odd numbers of bit errors; other codes such as CRC detect broader patterns.", "5.75 = 101.11\u2082 = 1.0111\u2082 \u00d7 2\u00b2; biased exponent = 129."], ["FCO", "4", "Register transfer language and buses", "RTL describes data movement and control conditions. A common bus selects a source register; memory read transfers addressed data to a register and write transfers register data to memory.", "P: R2 \u2190 R1 means copy R1 into R2 when control P is true. MAR \u2190 address; MDR \u2190 M[MAR]."], ["FCO", "4", "Arithmetic, logic and shift microoperations", "Arithmetic operations add, subtract and increment; logic operations perform bitwise AND, OR, XOR and complement. Logical shifts insert zeros, arithmetic right shifts preserve sign, rotates circulate bits. An arithmetic logic shift unit selects operations using control inputs.", "0011 shifted left becomes 0110; 1010 AND 1100 = 1000."], ["FCO", "4", "Instructions, registers, cycle and interrupts", "Instruction codes contain opcode and operand information. PC holds next instruction, IR current instruction, MAR address and MDR data. Fetch, decode and execute form the instruction cycle. Interrupts save execution state and invoke a handler. Memory-reference and I/O instructions access memory or devices.", "Fetch: MAR \u2190 PC; IR \u2190 M[MAR]; PC \u2190 PC+1. Decode opcode before executing."], ["FCO", "4", "Instruction formats and addressing modes", "Instruction formats allocate bits to opcode, register and address fields. Immediate supplies a value; direct supplies an address; indirect follows a pointer; register uses a register; indexed adds an offset; relative adds displacement to PC.", "If address field=100 and M[100]=500, direct effective address=100, indirect=500."], ["FCO", "5", "RAM, ROM and cache", "SRAM uses bistable cells and is fast; DRAM uses capacitors and requires refresh. ROM retains data without power. Cache exploits temporal and spatial locality; mapping can be direct, associative or set associative.", "Average access time = hit time + miss rate \u00d7 miss penalty. 2 ns + 0.05\u00d780 ns = 6 ns."], ["FCO", "5", "Virtual memory, secondary storage and RAID", "Virtual memory maps virtual pages to physical frames using page tables and a TLB. A page fault loads a missing page. SSDs and disks provide persistent storage. RAID 0 stripes, RAID 1 mirrors, RAID 5 distributes parity; RAID is not a backup.", "Two 1 TB drives in RAID 1 provide about 1 TB usable capacity."], ["RDBMS", "1", "Database concepts, users and advantages", "Data are facts; a database is an organized collection; a DBMS manages access, integrity, security and recovery. DBA, designers, end users and programmers are actors; system developers and operators support them. Database approach provides metadata, sharing and controlled redundancy.", "A college database stores students once and references them from enrollment records instead of duplicating addresses."], ["RDBMS", "1", "Data models, schemas and architecture", "A schema defines structure; an instance is current data. External, conceptual and internal schemas separate views, logical design and storage. Physical independence changes storage without logical change; logical independence changes logical design without changing external views. DBMS languages include DDL and DML; interfaces include forms and SQL. Centralized and client-server systems differ in distribution; DBMSs can be classified by model and users.", "Adding an index without changing SELECT statements demonstrates physical independence."], ["RDBMS", "2", "ER design, entities, attributes and keys", "Requirements lead to conceptual, logical and physical design. Entity types describe objects; entity sets contain instances. Attributes may be simple, composite, multivalued or derived. Candidate keys uniquely identify entities. Relationships have roles, degree, cardinality and participation. Weak entities depend on an owner and partial key.", "Employee works for Department: many-to-one. Dependent identified by employee ID plus dependent name."], ["RDBMS", "2", "EER, UML and relational mapping", "Specialization creates subclasses; generalization combines common types. Subclasses inherit attributes. Disjoint/overlapping and total/partial constraints specify membership. UML classes use attributes and association multiplicities. Map strong entities to tables, 1:N relationships to foreign keys, M:N and higher-degree relationships to junction tables; multivalued attributes to separate tables.", "Student(SID), Course(CID), Enrollment(SID,CID) with composite primary key maps M:N."], ["RDBMS", "3", "Functional dependencies and design guidelines", "A functional dependency X\u2192Y means equal X values imply equal Y values. Good schemas avoid redundancy, update anomalies, excessive nulls and spurious tuples. Decomposition should be lossless and preferably dependency preserving.", "SID\u2192Name; CID\u2192Title. Enrollment(SID,CID,Name,Title) repeats names and titles."], ["RDBMS", "3", "1NF, 2NF, 3NF and BCNF", "1NF requires atomic values. 2NF removes partial dependency of nonprime attributes on candidate keys. 3NF requires each nontrivial X\u2192A to have a superkey X or prime A. BCNF requires every determinant of a nontrivial FD to be a superkey.", "Split Enrollment(SID,CID,Name,Title) into Student, Course and Enrollment to remove partial dependencies."], ["RDBMS", "3", "Multivalued dependencies and 4NF", "X\u2192\u2192Y means independent sets of Y values occur for each X. 4NF requires every nontrivial multivalued dependency to have a superkey determinant.", "Student(SID,Hobby,Language) with independent hobbies and languages splits into StudentHobby and StudentLanguage."], ["RDBMS", "4", "Transactions and ACID", "A transaction is a logical unit of work. Atomicity is all-or-nothing, consistency preserves constraints, isolation controls concurrent effects, durability preserves committed changes. Logs support undo and redo after failure.", "Transfer 100 from A to B in one transaction; rollback both updates if either fails."], ["RDBMS", "4", "Schedules, recoverability and serializability", "A schedule interleaves operations. Conflicting operations access the same item with at least one write. Acyclic precedence graph means conflict serializable. Recoverable schedules commit readers after writers; cascadeless schedules read only committed data; strict schedules prevent access to uncommitted writes.", "W1(X), R2(X), C1, C2 is recoverable but not cascadeless. A graph T1\u2192T2\u2192T1 is cyclic."], ["RDBMS", "4", "Relational model and integrity constraints", "Relations contain tuples and attributes with domains. Entity integrity prohibits null primary keys; referential integrity requires foreign keys to match referenced keys or be permitted nulls. Domain constraints restrict values.", "Employee.dept_id references Department.id; inserting an unknown department fails."], ["RDBMS", "5", "DDL, DML, DCL and constraints", "CREATE, ALTER and DROP define schema. SELECT, INSERT, UPDATE and DELETE access or modify data. GRANT and REVOKE control privileges. PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL and CHECK enforce integrity.", "CREATE TABLE Student(id NUMBER PRIMARY KEY, marks NUMBER CHECK(marks BETWEEN 0 AND 100));"], ["RDBMS", "5", "SQL functions, grouping and ordering", "Aggregate functions COUNT, SUM, AVG, MIN, MAX summarize rows. Numeric, string and date functions transform values. WHERE filters rows before grouping; HAVING filters groups; ORDER BY sorts output.", "SELECT dept_id, AVG(salary) FROM Employee GROUP BY dept_id HAVING AVG(salary)>5000 ORDER BY AVG(salary) DESC;"], ["RDBMS", "5", "Joins, subqueries and set operations", "Inner joins return matches; outer joins retain unmatched rows; self joins use aliases. IN tests membership, EXISTS tests existence, ANY compares with at least one value, ALL with every value. Correlated subqueries reference outer rows. UNION removes duplicates; UNION ALL retains them; INTERSECT and MINUS compare sets in Oracle.", "SELECT e.name FROM Employee e WHERE e.salary > (SELECT AVG(x.salary) FROM Employee x WHERE x.dept_id=e.dept_id);"], ["RDBMS", "5", "Views and transaction control", "Views are stored queries; simple views may be updatable, complex views often are not. COMMIT makes changes permanent; ROLLBACK undoes uncommitted changes; SAVEPOINT marks a partial rollback target.", "SAVEPOINT before_raise; UPDATE Employee SET salary=salary*1.1; ROLLBACK TO before_raise;"], ["RDBMS", "5", "Oracle practical extensions", "Sequences generate numbers, indexes accelerate lookup, ROWID identifies row storage and ROWNUM numbers selected rows. PL/SQL blocks contain declarations, executable statements and exception handlers. Procedures perform tasks, functions return values, packages group routines and triggers run on events. Data dictionary describes objects.", "BEGIN DBMS_OUTPUT.PUT_LINE('Hello'); END;\n/"], ["JAVA", "1", "Java origins, bytecode, JDK and OOP", "Java derives syntax from C and C++ but uses managed memory and JVM bytecode for portability. JDK includes compiler and tools. Applets are obsolete. Encapsulation protects state, inheritance reuses behavior, polymorphism selects behavior by actual object type.", "javac Main.java produces Main.class; java Main executes bytecode on a compatible JVM."], ["JAVA", "1", "First programs, syntax and identifiers", "A class contains methods; main is the usual entry point. Statements end with semicolons; braces form blocks. Identifiers are case-sensitive and cannot be keywords. Libraries provide reusable classes. Compiler diagnostics identify syntax errors.", "class Main { public static void main(String[] args) { System.out.println(10*3.78541); } }"], ["JAVA", "1", "Primitive types, literals, variables and scope", "Java has byte, short, int, long, float, double, char and boolean. Literals include binary 0b, octal 0, hexadecimal 0x, escapes and strings. Local variables must be initialized before use; block scope limits visibility and lifetime.", "int n=0b1010; double liters=n*3.78541; char c='A'; boolean ok=true;"], ["JAVA", "1", "Operators, conversions and expressions", "Arithmetic, increment, decrement, relational, logical, assignment and compound operators combine values. && and ", "| short-circuit. Widening often occurs automatically; narrowing requires a cast. Precedence and parentheses determine grouping; integer division truncates.|int x=5/2; double y=5/2.0; int z=(int)3.9; // 2, 2.5, 3"], ["JAVA", "1", "Input, if, switch and loops", "Scanner reads keyboard input. if, nested if and else-if select conditions; switch selects cases. for, enhanced for, while and do-while repeat; empty loop bodies and infinite loops are legal. break exits, labeled break exits an enclosing labeled statement, continue skips an iteration.", "for(int i=1;i<=5;i++){ if(i==3) continue; System.out.print(i); } // 1245"], ["JAVA", "2", "Classes, objects, references and methods", "A class defines fields and methods. new creates an object; reference assignment aliases the same object. Methods accept parameters and may return values. Constructors initialize instances; this refers to current object. Garbage collection reclaims unreachable objects at an unspecified time.", "class Vehicle { int seats; Vehicle(int seats){this.seats=seats;} int capacity(){return seats;} }"], ["JAVA", "2", "Access, parameter passing and returning objects", "public, protected, package-private and private control visibility. Java passes arguments by value, including copies of references. Methods can mutate referenced objects but cannot reassign the caller's reference. Returning objects returns references.", "class Box { int n; static void change(Box b){b.n=5;} } // caller sees field change"], ["JAVA", "2", "Overloading, recursion, static and nested classes", "Overloads differ by parameter list, not return type alone. Recursive methods require a base case. static members belong to the class; static blocks initialize class state. Static nested classes need no outer instance; inner classes do. Varargs accept zero or more arguments and can cause overload ambiguity.", "static int fact(int n){return n<=1?1:n*fact(n-1);} static int sum(int... a){int s=0;for(int x:a)s+=x;return s;}"], ["JAVA", "3", "Inheritance, constructors and super", "extends creates a subclass. Private members are not directly accessible. Superclass constructors execute before subclass initialization; super calls a parent constructor or accesses parent members. Multilevel hierarchies chain inheritance.", "class A { A(int n){} } class B extends A { B(){super(1);} }"], ["JAVA", "3", "Overriding, polymorphism, abstract, final and Object", "Superclass references can hold subclass objects; overridden instance methods dispatch dynamically. Abstract classes may require subclass implementations. final prevents reassignment, overriding or inheritance depending on use. Object supplies equals, hashCode and toString.", "abstract class Shape { abstract double area(); } class Square extends Shape { double area(){return 4;} }"], ["JAVA", "3", "Packages and interfaces", "Packages organize names; classpath locates classes; import permits simple names. protected access includes same package and qualified subclass access. Interfaces define contracts, constants and abstract methods; may extend others and include default, static and private methods. Resolve conflicting defaults explicitly.", "interface Q { void add(int n); default boolean ready(){return true;} } class MyQ implements Q { public void add(int n){} }"], ["JAVA", "3", "Exception hierarchy and handling", "Throwable includes Error and Exception; checked exceptions require handling or declaration, unchecked RuntimeExceptions do not. try/catch handles failures; order specific catches before general ones. Nested try, throw, rethrow, throws and finally support propagation and cleanup. Custom exceptions extend Exception or RuntimeException.", "try { int n=Integer.parseInt(\"x\"); } catch(NumberFormatException e){System.out.println(\"Invalid\");} finally {System.out.println(\"Done\");}"], ["JAVA", "4", "Wrappers and autoboxing", "Wrapper classes represent primitive values as objects. Autoboxing converts primitives to wrappers; unboxing reverses it in expressions and method calls. Unboxing null throws NullPointerException; equals compares wrapper values.", "Integer a=10; int b=a+2; // 12"], ["JAVA", "4", "String, StringBuffer and Comparable", "String is immutable; StringBuffer is mutable and synchronized. Use equals for string content. Comparable defines natural ordering through compareTo returning negative, zero or positive.", "StringBuffer b=new StringBuffer(\"GTU\"); b.append(\" MCA\"); // GTU MCA"], ["JAVA", "4", "Collection framework and iterators", "Collection is a root interface; List preserves order and duplicates; Set disallows duplicates; SortedSet orders elements. Collections is a utility class. ArrayList uses resizable arrays, LinkedList linked nodes. ListIterator traverses both directions; HashSet has no guaranteed order, TreeSet sorts.", "java.util.List<Integer> a=new java.util.ArrayList<>(); a.add(3); a.add(3); // size 2"], ["JAVA", "5", "Threads, Runnable, lifecycle and priorities", "Threads execute concurrently. Extend Thread or implement Runnable, then call start rather than run directly. join waits for termination; isAlive checks activity. Priorities are scheduling hints, not guarantees. Multiple threads may interleave output.", "Thread t=new Thread(()->System.out.println(\"work\")); t.start(); t.join(); // inside method declaring InterruptedException"], ["JAVA", "5", "Synchronization", "Shared mutable data can suffer race conditions. synchronized methods and blocks acquire a monitor; instance methods lock the object, static methods lock the class. Keep lock scope small and avoid inconsistent lock order.", "class Counter { private int n; synchronized void inc(){n++;} }"], ["JAVA", "5", "Generics", "Type parameters provide compile-time type safety and reusable classes. A class can have multiple parameters; primitives require wrappers. Type erasure implements most generic types at runtime.", "class Pair<K,V>{K key;V value; Pair(K k,V v){key=k;value=v;}} Pair<String,Integer> p=new Pair<>(\"A\",1);"], ["JAVA", "5", "Streams, console, files and binary data", "InputStream/OutputStream handle bytes; Reader/Writer handle characters. System.in, out and err are predefined streams. File streams read/write files; try-with-resources closes automatically. Data streams read and write primitive binary values in matching order.", "try(java.io.DataOutputStream d=new java.io.DataOutputStream(new java.io.FileOutputStream(\"a.bin\"))){d.writeInt(42);} // handle IOException"], ["WTP", "1", "HTML structure, tags and attributes", "HTML describes document structure. doctype selects standards mode; head contains meta and title; body contains visible content. Tags create elements and attributes configure them. Headings, anchors, lists and tables organize information. Frames are obsolete in HTML5; iframe embeds another document.", "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Demo</title></head><body><h1>GTU</h1><a href=\"notes.html\">Notes</a></body></html>"], ["WTP", "1", "Forms, XHTML, validation, HTML5 and DHTML", "Forms submit named controls using GET or POST. XHTML follows XML well-formedness rules. Validators detect markup errors. Block and inline describe layout behavior. HTML5 adds semantic elements, media and input types. DHTML combines HTML, CSS and JavaScript to change pages dynamically.", "<form method=\"post\"><label>Email <input name=\"email\" type=\"email\" required></label><button>Send</button></form>"], ["WTP", "2", "CSS declarations, selectors and box model", "CSS rules pair selectors with property-value declarations. Inline, internal and external CSS differ in placement. Cascade, specificity and inheritance resolve conflicts. Content, padding, border and margin form the box model. float and clear control wrapping; z-index controls stacking within stacking contexts.", ".card {box-sizing:border-box;width:200px;padding:10px;border:1px solid; margin:8px;} /* outer width including margins 216px */"], ["WTP", "2", "JavaScript syntax, values, scope and operators", "JavaScript uses let, const and var; identifiers cannot be reserved words. Values include numbers, strings, booleans, null, undefined, bigint, symbol and objects. let/const have block scope. Operators and statements control calculations and flow; strict equality avoids coercion.", "const marks=75; let grade=marks>=40?'Pass':'Fail'; console.log(grade);"], ["WTP", "2", "Functions, objects, regular expressions and DOM events", "Functions encapsulate behavior; Math, String and Date provide utilities. Regular expressions match patterns. DOM methods select and update elements; event listeners respond to user actions. Use textContent for untrusted text.", "document.querySelector('button').addEventListener('click',()=>{document.querySelector('p').textContent='Done';});"], ["WTP", "3", "AngularJS SPA, modules, controllers and routing", "AngularJS 1.x is a legacy framework. Modules declare dependencies; controllers expose data to views. ngRoute and $routeProvider map URL fragments to templates and controllers; ng-view displays the active route without full page reload.", "angular.module('app',['ngRoute']).config(function($routeProvider){$routeProvider.when('/home',{template:'Home'}).otherwise({redirectTo:'/home'});});"], ["WTP", "3", "AngularJS directives, forms and validation", "ng-show and ng-hide toggle visibility, ng-disabled controls disabled state, ng-click handles clicks, ng-model binds inputs. Forms expose validity and touched state; validate again on server because client checks can be bypassed.", "<form name=\"f\"><input type=\"email\" ng-model=\"email\" required><button ng-disabled=\"f.$invalid\" ng-click=\"save()\">Save</button></form>"], ["WTP", "4", "PHP setup, syntax, output and debugging", "PHP runs on a server. SFTP transfers files securely; test scripts via a PHP-enabled server. PHP tags enclose code, echo sends text or HTML, comments document logic. Consult PHP manual and logs; display errors only in development.", "<?php echo htmlspecialchars('Hello <GTU>', ENT_QUOTES, 'UTF-8'); ?>"], ["WTP", "4", "PHP variables, types, quotes and forms", "Variables start with $. PHP supports strings, integers, floats, booleans, arrays, objects and null. Double quotes interpolate variables; single quotes mostly do not. GET uses query parameters; POST sends request body. Validate input and escape output; report errors safely.", "<?php $name=$_POST['name'] ?? ''; echo htmlspecialchars($name, ENT_QUOTES, 'UTF-8'); ?>"], ["WTP", "4", "PHP numbers and strings", "Arithmetic follows precedence; ++ and -- change values. number_format formats numbers; random_int generates secure random integers. Dot concatenates strings; newline display may use nl2br after escaping. urlencode and urldecode handle URL encoding; strpos finds substrings and str_replace replaces text.", "<?php echo number_format(12.345,2); echo str_replace('old','new','old text'); ?>"], ["WTP", "4", "PHP control structures and validation", "if, elseif, else and switch choose branches; for repeats. Validate with filter_var and explicit range checks; use strict comparisons where appropriate. HTML forms supply input but server validation remains essential.", "<?php $n=filter_var($_POST['age']??'',FILTER_VALIDATE_INT); if($n!==false && $n>=18){echo 'Valid';}else{echo 'Invalid';} ?>"], ["WTP", "5", "Laravel setup, Artisan and Tinker", "Laravel organizes PHP applications using routing, controllers, views and models. Composer installs dependencies. Artisan runs framework commands, custom commands can be generated and invoked from code; Tinker is an interactive shell.", "composer create-project laravel/laravel demo\nphp artisan make:command Report\nphp artisan tinker"], ["WTP", "5", "Routes, controllers, views and responses", "Routes map HTTP methods and URLs to handlers; groups share middleware or prefixes. Route model binding resolves models. Route caching optimizes registration. HTML forms spoof PUT/PATCH/DELETE with method fields and include CSRF tokens. Redirect, abort and response helpers control output.", "Route::get('/students/{student}', [StudentController::class,'show']); // controller receives bound Student"], ["WTP", "5", "Blade templates and front-end components", "Blade escaped echo prevents HTML injection; raw echo is unsafe for untrusted input. Conditionals, loops, inheritance, composers, service injection and custom directives organize views. Elixir is historical asset tooling; modern Laravel uses Vite. Pagination, message bags, string helpers, pluralization and localization support UI.", "@extends('layout')\n@section('content')\n@foreach($students as $student) <p>{{ $student->name }}</p> @endforeach\n@endsection"], ["WTP", "5", "Requests, uploads, validation and mass assignment", "Inject Request to access input, route parameters and uploaded files. Validate file type and size and store safely. Form Requests encapsulate validation and authorization. Mass assignment requires explicit allowed fields; never pass all untrusted input blindly.", "$data=$request->validate(['name'=>'required|string|max:100']); Student::create($data); // configure fillable"], ["WTP", "5", "Database configuration, migrations, seeding and Eloquent", "Configure database credentials in environment variables. Migrations version schema; seeders populate data. Query Builder uses parameter binding; Eloquent maps models to tables and emits lifecycle events.", "php artisan make:model Student -m\nphp artisan migrate\nphp artisan db:seed\n// Student::where('active',true)->get();"], ["WTP", "5", "Authentication and authorization", "Authentication identifies users; authorization checks permissions. User model and migration store accounts with hashed passwords. auth() and Auth facade access current user; middleware protects routes; policies and gates enforce resource permissions. Auth scaffolding varies by Laravel version.", "Route::get('/profile',fn()=>auth()->user())->middleware('auth'); // use policy for resource access"], ["C", "1", "Data types, tokens and conversions", "Tokens include keywords, identifiers, constants, strings, operators and punctuators. Integer and floating types have implementation-dependent sizes. Implicit conversions follow arithmetic rules; casts request explicit conversion.", "double x=(double)5/2; // 2.5"], ["C", "2", "Input, selection and iteration", "scanf requires matching format and addresses; printf formats output. if/else and switch select branches. for, while and do-while repeat; break exits and continue skips the remainder of an iteration.", "int n; if(scanf(\"%d\",&n)==1) for(int i=0;i<n;i++) printf(\"%d \",i);"], ["C", "3", "Arrays, strings and functions", "Arrays store contiguous elements; multidimensional arrays use row-major order. C strings end with a null character. Function prototypes declare types; parameters pass by value. Scope and storage classes govern visibility and duration; recursion needs a base case. Algorithm analysis compares time and space growth.", "int fact(int n){return n<=1?1:n*fact(n-1);} // O(n) time and stack"], ["C", "4", "Pointer types and address arithmetic", "Address-of obtains an address; dereference accesses the object. void pointers need conversion before dereference; null pointers must not be dereferenced. Pointer arithmetic advances by element size and stays within an array or one past it. Strings can be accessed through character pointers.", "int a[]={10,20}; int *p=a; printf(\"%d\",*(p+1)); // 20"], ["C", "4", "Double pointers, arrays of pointers and pointers to arrays", "A double pointer stores a pointer address. An array of pointers stores multiple addresses; a pointer to an array points to a whole row. Two-dimensional arrays decay to pointers to their first row, not int**.", "int a[2][3]; int (*p)[3]=a; int *q=a[0]; int **r=&q;"], ["C", "4", "Function pointers and dynamic memory", "Function pointers store callable addresses with matching signatures. malloc allocates uninitialized storage, calloc zero-initializes bytes, realloc resizes and free releases storage. Check allocation and avoid use after free.", "int add(int a,int b){return a+b;} int (*f)(int,int)=add; // f(2,3) gives 5"], ["C", "4", "Structures, unions, enums and bit fields", "Structures group members, can contain arrays or nested structures and pass to functions by value or pointer. Use dot for objects and arrow for pointers. Unions overlap storage; enums name integer constants; bit fields specify widths with implementation-dependent layout.", "struct Date{int d,m,y;}; struct Student{char name[30];struct Date dob;}; struct Flags{unsigned ready:1;};"], ["C", "5", "Text and binary file handling", "fopen opens a stream; fclose closes it. fgetc/fputc handle characters, fgets/fputs lines, fread/fwrite blocks. Check return values; feof becomes true only after an attempted read reaches end. ferror detects errors.", "FILE *f=fopen(\"a.txt\",\"r\"); if(f){int c;while((c=fgetc(f))!=EOF) putchar(c);fclose(f);}"], ["C", "5", "Random access and file records", "Binary records can be read and written using fread and fwrite. fseek moves position, ftell reports it, rewind resets it. Binary struct layouts may not be portable across systems.", "fseek(f,2L*sizeof(struct Student),SEEK_SET); // seek third fixed-size record in a binary file"], ["C", "5", "Bitwise operators, command line and preprocessor", "AND, OR, XOR, NOT and shifts manipulate bits; prefer unsigned values for shifts. argc and argv supply command-line arguments. #include, #define and conditional compilation act before compilation. const and volatile are type qualifiers; restrict applies to qualifying pointer access in C.", "unsigned flags=0; flags|=1u<<2; flags&=~(1u<<2); // set then clear bit 2"]];
+    for (const [sid, n, title, explanation, example] of EXPANDED_NOTES) {
+      const sub = SYLLABUS_DATA.find(s=>s.id===sid), unit=sub.units.find(u=>u.num===Number(n));
+      const id=n+'.'+(unit.topics.length+1);
+      const parts=explanation.match(/[^.!?]+[.!?]*/g)||[explanation];
+      unit.topics.push({id,title,pdfWording:title+' (study grouping)',pdfPage:unit.pdfPage,status:'partial',oneLiner:explanation,
+        learn:{whatIs:explanation,realLife:example,steps:parts.map(s=>s.trim()).filter(Boolean)},
+        exam:{definition:explanation,marks2:parts[0],marks4:explanation,marks7:explanation+' Worked example: '+example},
+        diagramType:'none',codeLang:'Worked example / snippet',code:example,output:'Trace the example using the explanation above.',example:explanation,
+        mistakes:['Do not confuse the related concepts; check the conditions and result in the worked example.'],keywords:[title],
+        mcq:{q:'Which statement correctly describes '+title+'?',opts:[explanation,'The concept has no effect on program or system behavior.','The concept applies only to hardware.','The concept never requires checking inputs or conditions.'],ans:0,exp:explanation}});
+    }
+
+
+    const PAGE_MAP = {"C": [2, 2, 2, 2, 2], "FCO": [8, 8, 9, 9, 9], "RDBMS": [13, 13, 13, 14, 14], "JAVA": [24, 25, 25, 26, 26], "WTP": [34, 34, 34, 35, 35]};
+    const PAGE_RANGES = {"C": "1\u20136", "FCO": "7\u201311", "RDBMS": "12\u201322", "JAVA": "23\u201332", "WTP": "33\u201337"};
+    for (const sub of SYLLABUS_DATA) {
+      sub.pdfPages=PAGE_RANGES[sub.id]; sub.pdfFileName=sub.order+'.pdf'; sub.pdfUrl='./'+sub.pdfFileName;
+      for(const unit of sub.units) {unit.pdfPage=PAGE_MAP[sub.id][unit.num-1]; for(const t of unit.topics) unit.pdfPage && (t.pdfPage=unit.pdfPage);}
+    }
     const HINGLISH_MAP = {
       "Dashboard": "Dashboard (Main Page)",
       "Understanding": "Samajhna",
@@ -1132,10 +1170,7 @@
       return HINGLISH_MAP[enText] || enText;
     }
 
-    function hinglishNote(text) {
-      if (state.lang !== "hinglish") return "";
-      return `<div class="callout" style="font-size:0.84rem"><strong>Hinglish note:</strong> ${escapeHtml(text)} - exam me clean English likhna best hai.</div>`;
-    }
+    function hinglishNote(text) { return ""; }
 
     function topicKey(subId, topicId) { return `${subId}:${topicId}`; }
     function allTopicsFlat() {
@@ -1151,36 +1186,12 @@
       return `${d}d ${h}h`;
     }
 
-    async function downloadSubjectSyllabusPdf(sub) {
+    function downloadSubjectSyllabusPdf(sub) {
       if (!sub) return;
-
-      const canFetchLocalPdf = Boolean(sub.pdfUrl) && window.location.protocol !== "file:";
-
-      if (canFetchLocalPdf) {
-        try {
-          const res = await fetch(sub.pdfUrl, { cache: "no-store" });
-          if (res.ok) {
-            const blob = await res.blob();
-            const header = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
-            const isPdf = blob.size > 100 && String.fromCharCode(...header) === "%PDF-";
-
-            if (isPdf) {
-              downloadBlob(blob, sub.pdfFileName || "syllabus.pdf");
-              showToast(`Downloaded ${sub.pdfFileName || "syllabus.pdf"}`);
-              return;
-            }
-            showToast("Configured file is not a valid PDF; opening printable sheet.");
-          } else {
-            showToast(`PDF not found (${res.status}); opening printable sheet.`);
-          }
-        } catch (_) {
-          showToast("Could not fetch PDF; opening printable sheet.");
-        }
-      }
-
-      openPrintableSyllabusSheet(sub);
+      const a = document.createElement('a');
+      a.href = sub.pdfUrl; a.download = sub.pdfFileName;
+      document.body.appendChild(a); a.click(); a.remove();
     }
-
 
     function openPrintableSyllabusSheet(sub) {
       const win = window.open("", "_blank");
@@ -1321,7 +1332,7 @@
       state.lang = state.lang === "en" ? "hinglish" : "en";
       saveState();
       render();
-      showToast(state.lang === "hinglish" ? "Hinglish notes enabled" : "English mode enabled");
+
     }
     function adjustFont(delta) {
       state.fontSize = Math.min(22, Math.max(13, state.fontSize + delta));
@@ -1361,7 +1372,7 @@
       }
       const topic = unit?.topics.find(t => t.id === state.selectedTopicId);
       if (state.view === "topic" && topic) {
-        parts.push(`/ <strong>${topic.id} ${topic.title}</strong>`);
+        parts.push(`/ <strong>${topic.id} ${escapeHtml(topic.title)}</strong>`);
       }
       bc.innerHTML = parts.join(" ");
     }
@@ -1444,7 +1455,7 @@
                 <div style="font-size:0.84rem;color:var(--muted);margin-bottom:10px">5 Units · ${totalT} topics · ${bookmarkedT} bookmarked</div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   <button class="btn sm primary" onclick="navigate('subject','${s.id}')">Start Learning</button>
-                  <button class="btn sm" onclick="downloadSubjectSyllabusPdf(SYLLABUS_DATA.find(x=>x.id==='${s.id}'))">Syllabus (${s.pdfFileName})</button>
+                  <button class="btn sm" onclick="downloadSubjectSyllabusPdf(SYLLABUS_DATA.find(x=>x.id==='${s.id}'))">Download syllabus (${s.pdfFileName})</button>
                   <button class="btn sm" onclick="navigate('tests')">Subject Test</button>
                 </div>
               </div>
@@ -1481,7 +1492,7 @@
         <div class="card" style="margin-bottom:14px">
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
             <span class="badge">Exam #${sub.order} · ${sub.examLabel} (${formatCountdown(sub.examDate)})</span>
-            <button class="btn sm primary" onclick="downloadSubjectSyllabusPdf(SYLLABUS_DATA.find(x=>x.id==='${sub.id}'))">Download ${sub.pdfFileName}</button>
+            <button class="btn sm primary" onclick="downloadSubjectSyllabusPdf(SYLLABUS_DATA.find(x=>x.id==='${sub.id}'))">Download ${sub.name} syllabus (${sub.pdfFileName})</button>
           </div>
           <h1 style="margin:8px 0">${sub.name}</h1>
           <div class="grid grid-2" style="font-size:0.9rem">
@@ -1588,12 +1599,12 @@
             </div>
           </div>
 
-          <h1 style="margin:10px 0 4px">${topic.id} ${topic.title}</h1>
-          <div style="font-size:0.84rem;color:var(--muted)"><strong>PDF Wording:</strong> ${topic.pdfWording}</div>
+          <h1 style="margin:10px 0 4px">${topic.id} ${escapeHtml(topic.title)}</h1>
+          <div style="font-size:0.84rem;color:var(--muted)"><strong>PDF Wording:</strong> ${escapeHtml(topic.pdfWording)}</div>
 
           <div class="callout ok" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div><strong>One-Line Summary:</strong> ${escapeHtml(topic.oneLiner)}</div>
-            <button class="btn sm" onclick="copyText('${escapeAttr(topic.oneLiner)}', 'One-line copied')">Copy 1-Line</button>
+            <button class="btn sm" onclick="copyText(decodeURIComponent('${encodeURIComponent(topic.oneLiner).replace(/'/g,'%27')}'), 'One-line copied')">Copy 1-Line</button>
           </div>
 
           ${hinglishNote(topic.oneLiner)}
@@ -1601,19 +1612,19 @@
           ${!isExam ? `
             <div class="lesson-section">
               <h3>Learn Mode - Simple Explanation &amp; Analogy</h3>
-              <p>${topic.learn.whatIs}</p>
-              <div class="callout"><strong>Real-life analogy:</strong> ${topic.learn.realLife}</div>
-              <ol>${topic.learn.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+              <p>${escapeHtml(topic.learn.whatIs)}</p>
+              <div class="callout"><strong>Real-life analogy:</strong> ${escapeHtml(topic.learn.realLife)}</div>
+              <ol>${topic.learn.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ol>
             </div>
           ` : `
             <div class="lesson-section">
               <h3>Exam Mode - Formal Definition &amp; Marks Structure</h3>
-              <p><strong>Definition:</strong> ${topic.exam.definition}</p>
+              <p><strong>Definition:</strong> ${escapeHtml(topic.exam.definition)}</p>
               <div class="table-wrap">
                 <table>
                   <thead><tr><th>Format</th><th>Exam-Ready Answer</th></tr></thead>
                   <tbody>
-                    ${Object.entries(topic.exam).filter(([key]) => key !== "definition").map(([key, val]) => `<tr><td><strong>${key}</strong></td><td>${val}</td></tr>`).join("")}
+                    ${Object.entries(topic.exam).filter(([key]) => key !== "definition").map(([key, val]) => `<tr><td><strong>${key}</strong></td><td>${escapeHtml(val)}</td></tr>`).join("")}
                   </tbody>
                 </table>
               </div>
@@ -1627,12 +1638,12 @@
             <div class="code-block">
               <div class="code-header">
                 <span>${escapeHtml(topic.codeLang)}</span>
-                <button class="btn sm" onclick="copyText(decodeURIComponent('${encodeURIComponent(topic.code)}'), 'Code copied')">Copy Code</button>
+                <button class="btn sm" onclick="copyText(decodeURIComponent('${encodeURIComponent(topic.code).replace(/'/g, '%27')}'), 'Code copied')">Copy Code</button>
               </div>
               <pre><code>${highlightCode(topic.code)}</code></pre>
             </div>
             <div style="font-size:0.88rem"><strong>Expected Output / Result:</strong> ${escapeHtml(topic.output)}</div>
-            <p style="margin-top:6px"><strong>Explanation:</strong> ${topic.example}</p>
+            <p style="margin-top:6px"><strong>Explanation:</strong> ${escapeHtml(topic.example)}</p>
           </div>
 
           <div class="lesson-section">
@@ -1644,9 +1655,9 @@
           <div class="lesson-section">
             <h3>Quick Check</h3>
             <div class="callout">
-              <strong>MCQ:</strong> ${topic.mcq.q}
+              <strong>MCQ:</strong> ${escapeHtml(topic.mcq.q)}
               <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
-                ${topic.mcq.opts.map((o, i) => `<button class="btn sm" onclick="checkMcq(${i}, ${topic.mcq.ans}, '${escapeAttr(topic.mcq.exp)}')">${String.fromCharCode(65 + i)}. ${o}</button>`).join("")}
+                ${topic.mcq.opts.map((o, i) => `<button class="btn sm" onclick="checkMcq(${i}, ${topic.mcq.ans}, decodeURIComponent('${encodeURIComponent(topic.mcq.exp).replace(/'/g,'%27')}'))">${String.fromCharCode(65 + i)}. ${escapeHtml(o)}</button>`).join("")}
               </div>
               <div id="mcq-feedback" style="margin-top:8px;font-size:0.88rem"></div>
             </div>
@@ -1708,7 +1719,7 @@
                     <td>${x.sub.name}</td>
                     <td>Unit ${x.unit.num}</td>
                     <td><a href="javascript:void(0)" onclick="navigate('topic','${x.sub.id}',${x.unit.num},'${x.topic.id}')">${x.topic.id} ${x.topic.title}</a></td>
-                    <td>${x.topic.oneLiner}</td>
+                    <td>${escapeHtml(x.topic.oneLiner)}</td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -1719,15 +1730,15 @@
     }
 
     function renderTests() {
-      const flat = allTopicsFlat().slice(0, 5);
+      const flat = allTopicsFlat().filter(x => !state.selectedSubjectId || x.sub.id === state.selectedSubjectId);
       return `
         <div class="card">
-          <h1>Quick Self-Check Quiz</h1>
+          <h1>Quick Self-Check Quiz</h1><label>Subject: <select onchange="state.selectedSubjectId=this.value || null; render()"><option value="">All subjects</option>${SYLLABUS_DATA.map(s=>`<option value="${s.id}" ${state.selectedSubjectId===s.id?"selected":""}>${s.name}</option>`).join("")}</select></label>
           ${flat.map((x, idx) => `
             <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)">
-              <strong>Q${idx + 1} (${x.sub.name} · ${x.topic.id}):</strong> ${x.topic.mcq.q}
+              <strong>Q${idx + 1} (${x.sub.name} · ${x.topic.id}):</strong> ${escapeHtml(x.topic.mcq.q)}
               <div style="margin-top:4px">
-                ${x.topic.mcq.opts.map((o, oi) => `<label style="margin-right:12px;display:inline-block"><input type="radio" name="q${idx}" value="${oi}" /> ${o}</label>`).join("")}
+                ${x.topic.mcq.opts.map((o, oi) => `<label style="margin-right:12px;display:inline-block"><input type="radio" name="q${idx}" value="${oi}" /> ${escapeHtml(o)}</label>`).join("")}
               </div>
             </div>
           `).join("")}
@@ -1761,7 +1772,7 @@
             <div class="lesson-section">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
                 <h3 style="margin:0">${sub.order}. ${sub.name} (${sub.examLabel})</h3>
-                <button class="btn sm" onclick="downloadSubjectSyllabusPdf(SYLLABUS_DATA.find(x=>x.id==='${sub.id}'))">Download ${sub.pdfFileName}</button>
+                <button class="btn sm" onclick="downloadSubjectSyllabusPdf(SYLLABUS_DATA.find(x=>x.id==='${sub.id}'))">Download ${sub.name} syllabus (${sub.pdfFileName})</button>
               </div>
               <div class="table-wrap">
                 <table>
@@ -1802,7 +1813,68 @@
       `;
     }
 
+
+    // Translate rendered prose, never executable code, user notes, or input values.
+    // Browser-native translation keeps study text out of third-party translation services.
+    let translationEpoch = 0, translatorPromise;
+    const translationCache = new Map();
+    const consonants = Object.fromEntries([..."कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह"].map((c,i)=>[c,"k kh g gh ng ch chh j jh ny t th d dh n t th d dh n p ph b bh m y r l v sh sh s h".split(' ')[i]]));
+    const vowels = Object.fromEntries([..."अआइईउऊऋएऐओऔ"].map((c,i)=>[c,"a aa i ee u oo ri e ai o au".split(' ')[i]]));
+    const matras = Object.fromEntries([..."ािीुूृेैोौ"].map((c,i)=>[c,"aa i ee u oo ri e ai o au".split(' ')[i]]));
+    function romanHindi(text) {
+      return text.replace(/[\u0900-\u097f]+/g, word => {
+        let out=''; const chars=[...word];
+        for(let i=0;i<chars.length;i++) {
+          const c=chars[i], n=chars[i+1];
+          if(consonants[c]) { out+=consonants[c]; if(n==='़'){i++;} if(matras[chars[i+1]]) out+=matras[chars[++i]]; else if(chars[i+1]==='्') i++; else if(i<chars.length-1) out+='a'; }
+          else out+=vowels[c] ?? matras[c] ?? ({'ं':'n','ँ':'n','ः':'h','।':'.','़':'','्':''}[c] ?? c);
+        } return out;
+      });
+    }
+    async function getTranslator() {
+      if (!globalThis.Translator) throw Error('Browser translation API unavailable');
+      if (!translatorPromise) translatorPromise = (async()=>{
+        const opts={sourceLanguage:'en',targetLanguage:'hi'};
+        if(await Translator.availability(opts)==='unavailable') throw Error('Hindi translation unavailable');
+        return Translator.create(opts);
+      })().catch(e=>{translatorPromise=null;throw e;});
+      return translatorPromise;
+    }
+    async function translateVisible() {
+      const epoch=++translationEpoch, status=document.getElementById('translation-status');
+      status.hidden=state.lang!=='hinglish';
+      if(status.hidden) return;
+      status.textContent='Preparing Hinglish translation… English remains visible until ready.';
+      try {
+        const translator=await getTranslator();
+        if(epoch!==translationEpoch) return;
+        const nodes=[];
+        for(const root of document.querySelectorAll('.brand,.nav-section,.nav-btn,.breadcrumbs,#view-container,.topbar button:not(#lang-btn)')) {
+          const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+          while(walker.nextNode()) { const n=walker.currentNode; if(!n.parentElement.closest('pre,code,textarea,input,script,style,svg,[contenteditable]') && /[A-Za-z]{2}/.test(n.nodeValue)) nodes.push(n); }
+        }
+        const unique=[...new Set(nodes)];
+        for(const n of unique) {
+          if(epoch!==translationEpoch) return;
+          const original=n.nodeValue, clean=original.trim();
+          if(!translationCache.has(clean)) {
+            // Translate prose as a whole for context; code blocks are excluded above.
+            const translated=await translator.translate(clean);
+            translationCache.set(clean,romanHindi(translated));
+          }
+          if(epoch!==translationEpoch) return;
+          if(n.isConnected && n.nodeValue===original) { if(!n.__english) n.__english=original; n.nodeValue=original.replace(clean,translationCache.get(clean)); }
+        }
+        status.textContent='Hinglish: automatic Roman Hindi translation. Technical wording may vary; switch to English for exact exam wording.';
+      } catch(e) { if(epoch===translationEpoch) status.textContent='Hinglish unavailable in this browser. English is retained. Try a supported Chrome browser with Hindi translation enabled.'; }
+    }
+    function restoreEnglish() {
+      const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+      while(walker.nextNode()) {const n=walker.currentNode;if(n.__english){n.nodeValue=n.__english;delete n.__english;}}
+    }
+
     function render() {
+      ++translationEpoch; restoreEnglish();
       document.documentElement.setAttribute("data-theme", state.theme);
       document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
       renderSidebar();
@@ -1821,6 +1893,7 @@
         data: renderData
       };
       c.innerHTML = (views[state.view] || renderDashboard)();
+      translateVisible();
     }
 
     function setMode(m) { state.mode = m; saveState(); render(); }
@@ -1837,7 +1910,7 @@
         : `<span style="color:var(--red)">Not quite. ${exp}</span>`;
     }
     function gradeSampleQuiz() {
-      const flat = allTopicsFlat().slice(0, 5);
+      const flat = allTopicsFlat().filter(x => !state.selectedSubjectId || x.sub.id === state.selectedSubjectId);
       let score = 0;
       flat.forEach((x, idx) => {
         const picked = document.querySelector(`input[name="q${idx}"]:checked`);
