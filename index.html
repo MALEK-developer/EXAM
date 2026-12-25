@@ -12,6 +12,7 @@
       --text: #0f172a;
       --muted: #475569;
       --border: #cbd5e1;
+      --link: #1d4ed8;
       --navy: #0f294a;
       --indigo: #3730a3;
       --green: #0f766e;
@@ -32,7 +33,8 @@
       --text: #e2e8f0;
       --muted: #94a3b8;
       --border: #2a3b59;
-      --navy: #38bdf8;
+      --link: #93c5fd;
+      --navy: #7dd3fc;
       --indigo: #818cf8;
       --green: #34d399;
       --green-bg: rgba(16, 185, 129, 0.14);
@@ -50,56 +52,69 @@
       line-height: var(--line-height);
       background: var(--bg);
       color: var(--text);
+      overflow-x: hidden;
     }
+    a { color: var(--link); }
+    a:hover { text-decoration: underline; }
     .app {
       display: grid;
-      grid-template-columns: 290px 1fr;
+      grid-template-columns: 280px minmax(0, 1fr);
       min-height: 100vh;
     }
-    .app.sidebar-collapsed { grid-template-columns: 0 1fr; }
-    .app.sidebar-collapsed .sidebar { overflow: hidden; padding: 0; border: 0; }
+    .app.sidebar-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+    .app.sidebar-collapsed .sidebar { overflow: hidden; padding: 0; border: 0; width: 0; }
     .sidebar {
       background: var(--surface);
       border-right: 1px solid var(--border);
-      padding: 18px 14px;
+      padding: 16px 12px;
       position: sticky;
       top: 0;
       height: 100vh;
       overflow-y: auto;
-      transition: all 0.2s ease;
+      transition: transform 0.2s ease, width 0.2s ease;
+      z-index: 50;
     }
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      z-index: 45;
+    }
+    .sidebar-backdrop.open { display: block; }
     .brand {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      padding: 10px 12px;
+      padding: 12px;
       border-radius: var(--radius);
       background: linear-gradient(135deg, #0f294a, #3730a3);
       color: #fff;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .brand strong { font-size: 0.98rem; letter-spacing: 0.01em; }
-    .brand span { font-size: 0.78rem; opacity: 0.9; }
+    .brand strong { font-size: 0.98rem; }
+    .brand span { font-size: 0.78rem; opacity: 0.92; }
     .nav-btn {
       width: 100%;
       text-align: left;
       background: transparent;
       border: 1px solid transparent;
       color: var(--text);
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 8px;
       cursor: pointer;
       font-size: 0.9rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 4px;
     }
     .nav-btn:hover { background: var(--surface-2); }
     .nav-btn.active {
       background: var(--surface-2);
       border-color: var(--indigo);
-      color: var(--indigo);
+      color: var(--link);
       font-weight: 600;
     }
     .nav-section {
@@ -110,51 +125,60 @@
       margin: 14px 12px 6px;
       font-weight: 700;
     }
+    .content-wrap { min-width: 0; display: flex; flex-direction: column; }
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 10px 18px;
+      padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       justify-content: space-between;
     }
     .topbar-left, .topbar-right {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
+      min-width: 0;
     }
     .btn {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
       cursor: pointer;
       font-size: 0.85rem;
       font-weight: 500;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
     }
-    .btn:hover { border-color: var(--indigo); }
-    .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
-    [data-theme="dark"] .btn.primary { background: var(--indigo); border-color: var(--indigo); }
-    .btn.success { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn:hover { border-color: var(--link); color: var(--link); }
+    .btn.primary { background: var(--navy); color: #0b1220; border-color: var(--navy); font-weight: 600; }
+    :root .btn.primary { color: #ffffff; }
+    [data-theme="dark"] .btn.primary { background: var(--indigo); border-color: var(--indigo); color: #ffffff; }
+    .btn.success { background: var(--green); color: #ffffff; border-color: var(--green); }
     .btn.sm { padding: 5px 9px; font-size: 0.8rem; }
     .search-input {
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      min-width: 210px;
+      width: 210px;
+      max-width: 100%;
       font-size: 0.85rem;
     }
     .main {
-      padding: 20px 24px 60px;
+      padding: 16px 18px 60px;
       max-width: 1180px;
       width: 100%;
       margin: 0 auto;
@@ -162,29 +186,27 @@
     .breadcrumbs {
       font-size: 0.84rem;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
     }
-    .breadcrumbs span { cursor: pointer; }
-    .breadcrumbs span:hover { text-decoration: underline; color: var(--indigo); }
-    .grid {
-      display: grid;
-      gap: 16px;
-    }
-    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .breadcrumbs span { cursor: pointer; color: var(--link); }
+    .breadcrumbs span:hover { text-decoration: underline; }
+    .grid { display: grid; gap: 14px; }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 16px;
       box-shadow: var(--shadow);
+      min-width: 0;
     }
-    .kpi-val { font-size: 1.65rem; font-weight: 700; color: var(--navy); margin: 4px 0; }
+    .kpi-val { font-size: 1.55rem; font-weight: 700; color: var(--navy); margin: 4px 0; }
     .kpi-label { font-size: 0.82rem; color: var(--muted); }
     .badge {
       display: inline-block;
@@ -211,11 +233,13 @@
       background: linear-gradient(90deg, var(--indigo), var(--green));
       transition: width 0.25s ease;
     }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin: 12px 0;
-      font-size: 0.9rem;
+      margin: 10px 0;
+      font-size: 0.88rem;
+      min-width: 540px;
     }
     th, td {
       border: 1px solid var(--border);
@@ -224,33 +248,55 @@
       vertical-align: top;
     }
     th { background: var(--surface-2); font-weight: 600; }
-    pre, code {
+    .code-block {
+      background: #090f1d;
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 12px;
+      background: #142038;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    pre {
+      margin: 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      white-space: pre;
+    }
+    code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.86rem;
     }
-    pre {
-      background: #0b1220;
-      color: #e2e8f0;
-      padding: 14px;
-      border-radius: 10px;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-    }
+    .kw { color: #93c5fd; font-weight: 600; }
+    .str { color: #6ee7b7; }
+    .cmt { color: #94a3b8; font-style: italic; }
     .callout {
       border-left: 4px solid var(--indigo);
       background: var(--surface-2);
       padding: 12px 14px;
       border-radius: 0 8px 8px 0;
-      margin: 12px 0;
+      margin: 10px 0;
     }
     .callout.warn { border-left-color: var(--amber); background: var(--amber-bg); }
     .callout.ok { border-left-color: var(--green); background: var(--green-bg); }
     .lesson-section {
       border-top: 1px solid var(--border);
-      padding-top: 16px;
-      margin-top: 18px;
+      padding-top: 14px;
+      margin-top: 16px;
     }
-    .lesson-section h3 { margin: 0 0 8px; color: var(--navy); font-size: 1.08rem; }
+    .lesson-section h3 { margin: 0 0 8px; color: var(--navy); font-size: 1.05rem; }
     .mode-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .mode-switch button {
       border: 0;
@@ -260,7 +306,7 @@
       cursor: pointer;
       font-size: 0.84rem;
     }
-    .mode-switch button.active { background: var(--indigo); color: #fff; }
+    .mode-switch button.active { background: var(--indigo); color: #fff; font-weight: 600; }
     .svg-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -270,13 +316,18 @@
       overflow-x: auto;
     }
     .svg-box svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
-    .focus-mode .sidebar, .focus-mode .topbar, .focus-mode .breadcrumbs { display: none; }
-    .focus-mode .app { grid-template-columns: 1fr; }
+    .focus-mode .sidebar,
+    .focus-mode .sidebar-backdrop,
+    .focus-mode .topbar,
+    .focus-mode .breadcrumbs { display: none !important; }
+    .focus-mode .app,
+    .focus-mode .app.sidebar-collapsed { grid-template-columns: minmax(0, 1fr) !important; }
+    .focus-mode .main { max-width: 920px; padding-top: 24px; }
     .focus-exit {
       position: fixed;
       bottom: 18px;
       right: 18px;
-      z-index: 50;
+      z-index: 80;
       display: none;
     }
     .focus-mode .focus-exit { display: inline-flex; }
@@ -289,27 +340,46 @@
       color: var(--text);
       font-family: inherit;
     }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f294a;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      z-index: 90;
+      display: none;
+      box-shadow: var(--shadow);
+    }
     @media (max-width: 900px) {
-      .app { grid-template-columns: 1fr; }
+      .app, .app.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
       .sidebar {
         position: fixed;
         left: 0;
         top: 0;
-        z-index: 40;
-        width: 280px;
-        transform: translateX(0);
+        width: 275px !important;
+        padding: 16px 12px !important;
+        border-right: 1px solid var(--border) !important;
+        transform: translateX(-100%);
       }
-      .app.sidebar-collapsed .sidebar { transform: translateX(-100%); width: 280px; padding: 18px 14px; }
+      .app.sidebar-open .sidebar { transform: translateX(0); }
+      .search-input { width: 100%; flex: 1 1 160px; }
+      .main { padding: 12px 12px 64px; }
+      .card { padding: 13px; }
     }
     @media print {
-      .sidebar, .topbar, .breadcrumbs, .no-print, .focus-exit { display: none !important; }
-      .app { grid-template-columns: 1fr; }
+      .sidebar, .sidebar-backdrop, .topbar, .breadcrumbs, .no-print, .focus-exit, .toast { display: none !important; }
+      .app, .app.sidebar-collapsed { grid-template-columns: 1fr; }
       .card { box-shadow: none; border: 1px solid #999; }
       body { background: #fff; color: #000; }
     }
   </style>
 </head>
 <body>
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
   <div id="app" class="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -318,14 +388,14 @@
       </div>
       <div class="nav-section">Workspace</div>
       <button class="nav-btn active" data-view="dashboard" onclick="navigate('dashboard')">Dashboard</button>
-      <button class="nav-btn" data-view="planner" onclick="navigate('planner')">Smart Study Planner</button>
+      <button class="nav-btn" data-view="planner" onclick="navigate('planner')">Study Planner</button>
       <button class="nav-btn" data-view="revision" onclick="navigate('revision')">Revision Hub</button>
       <button class="nav-btn" data-view="tests" onclick="navigate('tests')">Tests &amp; Mock Exams</button>
       <button class="nav-btn" data-view="glossary" onclick="navigate('glossary')">Glossary</button>
       <button class="nav-btn" data-view="coverage" onclick="navigate('coverage')">Syllabus Coverage Audit</button>
       <button class="nav-btn" data-view="data" onclick="navigate('data')">Backup &amp; Print</button>
 
-      <div class="nav-section">Subjects (5)</div>
+      <div class="nav-section">Subjects (Exam Order)</div>
       <div id="sidebar-subjects"></div>
     </aside>
 
@@ -333,10 +403,10 @@
       <header class="topbar">
         <div class="topbar-left">
           <button class="btn sm" onclick="toggleSidebar()">Menu</button>
-          <input id="global-search" class="search-input" type="search" placeholder="Search topics, SQL, code, PDF page..." oninput="handleSearch(this.value)" />
-          <span id="reading-timer" class="badge">Session: 0m</span>
+          <input id="global-search" class="search-input" type="search" placeholder="Search topic, SQL, code..." oninput="handleSearch(this.value)" />
         </div>
         <div class="topbar-right">
+          <button class="btn sm" id="lang-btn" onclick="toggleLang()">EN -> Hinglish</button>
           <button class="btn sm" onclick="adjustFont(-1)">A-</button>
           <button class="btn sm" onclick="adjustFont(1)">A+</button>
           <button class="btn sm" onclick="toggleTheme()">Theme</button>
@@ -353,19 +423,10 @@
   </div>
 
   <button class="btn primary focus-exit" onclick="toggleFocusMode()">Exit Focus Mode</button>
+  <div id="toast" class="toast"></div>
 
   <script>
-    /* =========================================================================
-       GTU MCA SEM 1 – Complete Theory Mastery & Exam Preparation
-       Source-grounded offline single-file application (localStorage persisted).
-       Note on coverage: Every subject (5) and unit (25) from the attached
-       37-page GTU MCA Sem 1 syllabus PDF is registered in the syllabus audit
-       matrix; core exam-ready lessons are embedded below with explicit
-       per-topic coverage verification (no fabricated 100% claim where a
-       subtopic is pending expansion).
-       ========================================================================= */
-
-    const STORAGE_KEY = "gtu_mca_sem1_mastery_v1";
+    const STORAGE_KEY = "gtu_mca_sem1_mastery_v2";
 
     const TIMETABLE_META = {
       university: "Gujarat Technological University (GTU)",
@@ -376,36 +437,35 @@
       externalMarks: 70,
       internalMarks: 30,
       totalMarks: 100,
-      mode: "Offline descriptive written examination",
-      timetableRef: "Outward No: 9353, Date: 01 Dec 2026"
+      mode: "Offline descriptive written examination"
     };
 
     const SYLLABUS_DATA = [
       {
         id: "C",
+        order: 1,
+        pdfFileName: "1.pdf",
         name: "Programming with C",
-        code: "MC01094011",
         examDate: "2027-01-01T10:30:00+05:30",
         examLabel: "1 Jan 2027",
         pdfPages: "1–8 (PDF pp. 2–8)",
         overview: {
           whatIs: "Programming with C is a foundational procedural programming course covering algorithms, flowcharts, compilation stages, data types, control flow, arrays, functions, pointers, structures, unions, and file handling.",
-          whyStudy: "C teaches how software interacts directly with memory addresses, registers, and operating system file APIs, which is essential for postgraduate computer science.",
+          whyStudy: "C teaches how software interacts directly with memory addresses, registers, and operating system file APIs.",
           problemSolved: "Bridges human problem-solving logic and low-level machine execution with predictable performance.",
           whatLearn: "Translating problems into algorithms/flowcharts, writing standard C code, dry-running loops/recursion, managing pointers and dynamic memory, and reading/writing text/binary files.",
           realLife: "Like learning manual transmission in a car: once you understand gears, clutch, and fuel flow, automatic systems make far more sense.",
           prereq: "Basic mathematics and number system familiarity.",
-          unitFlow: "Unit 1 (Basics & Operators) -> Unit 2 (Control & Loops) -> Unit 3 (Arrays, Strings, Functions & Recursion) -> Unit 4 (Pointers, Structures & Unions) -> Unit 5 (Files, Bitwise, CLI & Preprocessor).",
-          examTypes: "Algorithms, flowcharts, dry-run outputs, syntax/error spotting, pointer address tracing, structure/file programs, and theory comparisons.",
+          unitFlow: "Unit 1 -> Unit 2 -> Unit 3 -> Unit 4 -> Unit 5",
+          examTypes: "Algorithms, flowcharts, dry-run outputs, syntax/error spotting, pointer address tracing, structure/file programs, comparisons.",
           highWeightage: "Unit 4 (25%, ~17.5 est. marks), Unit 2 (20%), Unit 3 (20%), Unit 5 (20%).",
-          studyTip: "Trace every pointer and recursion call on paper using address boxes before memorizing syntax."
+          studyTip: "Trace every pointer and recursion call on paper using address boxes."
         },
         units: [
           {
             num: 1,
             title: "Programming Fundamentals, Tokens, Data Types & Operators",
             weightage: 15,
-            hours: 7,
             pdfPage: 3,
             summary: "Compiler/interpreter/linker/loader pipeline, algorithms, flowcharts, C program structure, tokens, data types, operators, and type casting.",
             difficultTopics: ["1.4"],
@@ -416,6 +476,7 @@
                 pdfWording: "Programming Language, Compiler, Interpreter, Liker, Loader, Classification of Programming",
                 pdfPage: 3,
                 status: "complete",
+                oneLiner: "Translators convert C source code into machine instructions, while linker and loader wire libraries and load the executable into RAM.",
                 learn: {
                   whatIs: "Before a C program runs, helper tools translate human-readable code into machine instructions and load it into RAM.",
                   realLife: "Translating a recipe book into a kitchen-ready sheet, binding missing appendices, and placing it on the chef's counter.",
@@ -430,14 +491,15 @@
                   definition: "A compiler translates an entire high-level program into machine code before execution; an interpreter translates and executes line by line; a linker resolves external symbol references; a loader allocates memory and loads the executable.",
                   marks2: "Compiler vs Interpreter: Compiler reports all compile-time errors together and runs faster; Interpreter stops at the first error and translates line by line.",
                   marks4: "Explain Compilation vs Linking vs Loading with a block diagram showing source -> preprocessor -> compiler -> linker -> loader -> RAM.",
-                  marks7: "Complete pipeline + comparison table (Compiler, Interpreter, Assembler, Linker, Loader) + classification of programming paradigms (procedural, structured, declarative)."
+                  marks7: "Complete pipeline + comparison table (Compiler, Interpreter, Assembler, Linker, Loader) + classification of programming paradigms."
                 },
                 diagramType: "pipeline",
-                code: "/* Conceptual build flow (written as exam note):\n   file.c -> [cpp] -> file.i -> [cc1] -> file.s -> [as] -> file.o -> [ld] -> app.exe -> [loader -> RAM] */",
+                codeLang: "C (Build Flow)",
+                code: "/* Step 1: Preprocess -> file.i\n * Step 2: Compile    -> file.s / file.o\n * Step 3: Link       -> program.exe\n * Step 4: Load       -> RAM at main()\n */",
                 output: "Executable loaded at entry point main()",
-                example: "If printf is declared in stdio.h, the compiler checks its signature; the linker binds the actual printf definition from libc.",
-                mistakes: ["Writing 'Liker' from the PDF typo in exam answers instead of 'Linker'.", "Confusing compilation errors with linking errors (undefined reference)."],
-                keywords: ["Compiler", "Interpreter", "Linker", "Loader", "Object code", "Entry point"],
+                example: "If printf is declared in stdio.h, the compiler checks its signature; the linker binds the actual printf definition.",
+                mistakes: ["Writing 'Liker' from the PDF typo in exam answers instead of 'Linker'.", "Confusing compilation errors with linking errors."],
+                keywords: ["Compiler", "Interpreter", "Linker", "Loader", "Object code"],
                 mcq: { q: "Which tool resolves external library function addresses before execution?", opts: ["Assembler", "Linker", "Loader", "Preprocessor"], ans: 1, exp: "The linker combines object files and library definitions into a single executable." }
               },
               {
@@ -446,23 +508,25 @@
                 pdfWording: "Algorithm, Flowchart, Structure of a C Program, First C Program, Comments",
                 pdfPage: 3,
                 status: "complete",
+                oneLiner: "An algorithm is a finite step-by-step procedure, a flowchart draws it visually, and C structures code around headers and main().",
                 learn: {
                   whatIs: "An algorithm is a finite step-by-step recipe; a flowchart draws those steps with standard shapes; C structure organizes headers, main(), and declarations.",
                   realLife: "A flowchart is a metro map; an algorithm is the numbered station list.",
-                  steps: ["Write documentation/comments.", "Include header files (#include).", "Define macros/globals.", "Implement int main(void) with declarations, statements, and return 0."]
+                  steps: ["Write comments.", "Include headers (#include).", "Define macros/globals.", "Implement int main(void) and return 0."]
                 },
                 exam: {
-                  definition: "An algorithm is a finite, unambiguous, effective sequence of steps to solve a problem. A flowchart is its graphical representation using ANSI/ISO symbols.",
+                  definition: "An algorithm is a finite, unambiguous, effective sequence of steps to solve a problem. A flowchart is its graphical representation.",
                   marks2: "List 4 flowchart symbols: Oval (Start/Stop), Parallelogram (I/O), Rectangle (Process), Diamond (Decision).",
-                  marks7: "Draw structure of C program, write algorithm & flowchart for largest of three numbers, explain single-line (//) and block (/* */) comments."
+                  marks7: "Draw structure of C program, write algorithm & flowchart for largest of three numbers, explain comments."
                 },
                 diagramType: "flowchart",
+                codeLang: "C",
                 code: "#include <stdio.h>\n\nint main(void) {\n    /* Print greeting */\n    printf(\"Hello GTU MCA\\n\");\n    return 0;\n}",
                 output: "Hello GTU MCA",
-                example: "Algorithm to check even/odd: Step 1 Start, Step 2 Read n, Step 3 If n % 2 == 0 print Even else Odd, Step 4 Stop.",
-                mistakes: ["Nesting /* ... */ comments in standard C (not allowed).", "Omitting return type in modern C."],
-                keywords: ["Finiteness", "Definiteness", "Flowchart", "Header", "main()"],
-                mcq: { q: "Which flowchart symbol represents a branching condition?", opts: ["Rectangle", "Parallelogram", "Diamond", "Oval"], ans: 2, exp: "Diamonds represent decision/condition nodes with true/false outgoing edges." }
+                example: "Algorithm to check even/odd: Read n -> If n % 2 == 0 print Even else Odd -> Stop.",
+                mistakes: ["Nesting /* ... */ comments in standard C.", "Omitting return type in modern C."],
+                keywords: ["Finiteness", "Flowchart", "Header", "main()"],
+                mcq: { q: "Which flowchart symbol represents a branching condition?", opts: ["Rectangle", "Parallelogram", "Diamond", "Oval"], ans: 2, exp: "Diamonds represent decision/condition nodes." }
               },
               {
                 id: "1.3",
@@ -470,21 +534,23 @@
                 pdfWording: "C Tokens, Basic data types in C, Variables",
                 pdfPage: 3,
                 status: "complete",
+                oneLiner: "Tokens are the smallest lexical units of C, and data types define the storage size and valid operations for variables.",
                 learn: {
-                  whatIs: "Tokens are the smallest meaningful building blocks of C (keywords, identifiers, constants, strings, operators, punctuators). Data types tell C how much memory to reserve.",
+                  whatIs: "Tokens are the smallest meaningful building blocks of C. Data types tell C how much memory to reserve.",
                   realLife: "Labeled storage boxes: small box for char, medium for int, wide for double.",
                   steps: ["Identify lexical tokens.", "Choose signed/unsigned modifiers.", "Declare variable with valid identifier."]
                 },
                 exam: {
-                  definition: "A token is the smallest individual unit recognized by the C compiler. Fundamental types are char, int, float, and double (plus void).",
-                  marks4: "Table of C data types, format specifiers (%d, %f, %lf, %c, %s), and typical LP64/ILP32 sizes with a note on implementation dependence."
+                  definition: "A token is the smallest individual unit recognized by the C compiler. Fundamental types are char, int, float, and double.",
+                  marks4: "Table of C data types, format specifiers (%d, %f, %lf, %c, %s), and implementation-dependent sizes."
                 },
                 diagramType: "none",
-                code: "#include <stdio.h>\nint main(void) {\n    int age = 22;\n    double cgpa = 8.75;\n    printf(\"age=%d cgpa=%.2f\\n\", age, cgpa);\n    return 0;\n}",
+                codeLang: "C",
+                code: "#include <stdio.h>\n\nint main(void) {\n    int age = 22;\n    double cgpa = 8.75;\n    printf(\"age=%d cgpa=%.2f\\n\", age, cgpa);\n    return 0;\n}",
                 output: "age=22 cgpa=8.75",
-                example: "sizeof(char) is always 1 by C standard; int is typically 4 bytes on modern 32/64-bit platforms.",
+                example: "sizeof(char) is always 1 by C standard; int is typically 4 bytes on modern platforms.",
                 mistakes: ["Using keywords as identifiers.", "Assuming exact byte sizes without noting platform dependence."],
-                keywords: ["Tokens", "Identifier", "sizeof", "Format specifier", "Implementation-defined"],
+                keywords: ["Tokens", "Identifier", "sizeof", "Format specifier"],
                 mcq: { q: "What is guaranteed by the C standard for sizeof(char)?", opts: ["Always 2 bytes", "Always 1 byte", "Depends on compiler", "Same as sizeof(int)"], ans: 1, exp: "By definition in C, sizeof(char) is always 1." }
               },
               {
@@ -493,21 +559,23 @@
                 pdfWording: "Operators & Expression in C, Type conversion and Typecasting",
                 pdfPage: 3,
                 status: "complete",
+                oneLiner: "Operators evaluate expressions using precedence and associativity, while typecasting explicitly converts values between types.",
                 learn: {
                   whatIs: "Operators perform actions on operands; precedence decides which runs first; typecasting explicitly converts one type to another.",
                   realLife: "BODMAS in math, plus manually pouring water from a measuring cup into a pitcher.",
-                  steps: ["Apply implicit promotion (usual arithmetic conversions).", "Apply explicit cast (type)expr.", "Evaluate by precedence and associativity."]
+                  steps: ["Apply implicit promotion.", "Apply explicit cast (type)expr.", "Evaluate by precedence and associativity."]
                 },
                 exam: {
-                  definition: "Typecasting is an explicit unary conversion operator (target_type)expression that converts a value to the specified type during evaluation.",
-                  marks4: "Show why 5/2 == 2 but (double)5/2 == 2.5; list precedence of arithmetic, relational, logical, and assignment operators."
+                  definition: "Typecasting is an explicit unary conversion operator (target_type)expression that converts a value to the specified type.",
+                  marks4: "Show why 5/2 == 2 but (double)5/2 == 2.5; list operator precedence."
                 },
                 diagramType: "none",
-                code: "#include <stdio.h>\nint main(void) {\n    int a = 5, b = 2;\n    printf(\"%d %.1f\\n\", a / b, (double)a / b);\n    return 0;\n}",
+                codeLang: "C",
+                code: "#include <stdio.h>\n\nint main(void) {\n    int a = 5, b = 2;\n    printf(\"%d %.1f\\n\", a / b, (double)a / b);\n    return 0;\n}",
                 output: "2 2.5",
-                example: "Integer division truncates toward zero; casting a to double promotes b to double before division.",
-                mistakes: ["Modifying the same variable twice without sequence point/unsequenced UB (e.g., i = i++ + 1)."],
-                keywords: ["Precedence", "Associativity", "Implicit conversion", "Typecast"],
+                example: "Integer division truncates toward zero; casting a to double promotes b before division.",
+                mistakes: ["Modifying the same variable twice in an unsequenced expression."],
+                keywords: ["Precedence", "Associativity", "Typecast"],
                 mcq: { q: "What does (double)5 / 2 evaluate to?", opts: ["2.0", "2.5", "3.0", "Compile error"], ans: 1, exp: "Casting 5 to double forces floating-point division yielding 2.5." }
               }
             ]
@@ -516,170 +584,170 @@
             num: 2,
             title: "I/O, Decision Control, Loops & Jump Statements",
             weightage: 20,
-            hours: 9,
             pdfPage: 3,
             summary: "Formatted/unformatted I/O, if/else, switch, for/while/do-while, nested loops, break, continue, goto.",
             difficultTopics: ["2.2"],
             topics: [
-              { id: "2.1", title: "Screen & Keyboard I/O and Decision Statements", pdfWording: "Basic Screen & Keyboard Input & Output, Introduction to Decision Control Statements, Conditional execution & selection statements", pdfPage: 3, status: "partial", learn: { whatIs: "printf/scanf handle formatted I/O; if-else and switch choose execution paths.", realLife: "Traffic signals and turnstiles routing commuters.", steps: ["Read input with scanf.", "Evaluate boolean condition.", "Execute matching branch."] }, exam: { definition: "Selection statements transfer control conditionally based on integral or relational expressions.", marks4: "Compare if-else-if ladder vs switch (constant integral labels, fall-through with break)." }, diagramType: "none", code: "if (marks >= 80) grade = 'A';\nelse if (marks >= 60) grade = 'B';\nelse grade = 'C';", output: "Branch selected by marks", example: "Always include break in switch cases unless intentional fall-through is documented.", mistakes: ["Using = instead of == inside if conditions.", "Missing & before scalar variables in scanf."], keywords: ["scanf", "printf", "switch", "fall-through"], mcq: { q: "Which operator checks equality in C?", opts: ["=", "==", "===", "!"], ans: 1, exp: "== is equality; = is assignment." } },
-              { id: "2.2", title: "Iterative Statements, Nested Loops & Special Control", pdfWording: "Iterative Statements, Nested Loops, Special Control Statement", pdfPage: 3, status: "partial", learn: { whatIs: "Loops repeat blocks; for/while are entry-controlled, do-while is exit-controlled; break/continue/goto alter flow.", realLife: "Counting laps on a track.", steps: ["Initialize", "Test condition", "Execute body", "Update counter"] }, exam: { definition: "do-while executes its body at least once before evaluating the loop condition.", marks7: "Dry-run table for nested loop pattern + break vs continue vs goto." }, diagramType: "none", code: "for (int i = 1; i <= 3; i++) {\n    if (i == 2) continue;\n    printf(\"%d \", i);\n}", output: "1 3 ", example: "continue skips the remainder of the current iteration; break exits the innermost loop.", mistakes: ["Infinite loops due to missing increment.", "Overusing goto leading to spaghetti control flow."], keywords: ["Entry-controlled", "Exit-controlled", "break", "continue"], mcq: { q: "How many times does do-while run if condition is initially false?", opts: ["0", "1", "Infinite", "Undefined"], ans: 1, exp: "do-while checks the condition after the first execution." } }
+              { id: "2.1", title: "Screen & Keyboard I/O and Decision Statements", pdfWording: "Basic Screen & Keyboard Input & Output, Introduction to Decision Control Statements, Conditional execution & selection statements", pdfPage: 3, status: "partial", oneLiner: "printf/scanf handle formatted I/O, while if-else and switch select execution paths based on conditions.", learn: { whatIs: "printf/scanf handle formatted I/O; if-else and switch choose execution paths.", realLife: "Traffic signals and turnstiles routing commuters.", steps: ["Read input with scanf.", "Evaluate boolean condition.", "Execute matching branch."] }, exam: { definition: "Selection statements transfer control conditionally based on integral or relational expressions.", marks4: "Compare if-else-if ladder vs switch." }, diagramType: "none", codeLang: "C", code: "if (marks >= 80) {\n    grade = 'A';\n} else if (marks >= 60) {\n    grade = 'B';\n} else {\n    grade = 'C';\n}", output: "Branch selected by marks", example: "Always include break in switch cases unless fall-through is intentional.", mistakes: ["Using = instead of == inside if conditions.", "Missing & in scanf."], keywords: ["scanf", "printf", "switch", "fall-through"], mcq: { q: "Which operator checks equality in C?", opts: ["=", "==", "===", "!"], ans: 1, exp: "== is equality; = is assignment." } },
+              { id: "2.2", title: "Iterative Statements, Nested Loops & Special Control", pdfWording: "Iterative Statements, Nested Loops, Special Control Statement", pdfPage: 3, status: "partial", oneLiner: "Loops repeat blocks (for/while entry-controlled, do-while exit-controlled), while break, continue, and goto alter control flow.", learn: { whatIs: "Loops repeat blocks; for/while are entry-controlled, do-while is exit-controlled.", realLife: "Counting laps on a track.", steps: ["Initialize", "Test condition", "Execute body", "Update counter"] }, exam: { definition: "do-while executes its body at least once before evaluating the loop condition.", marks7: "Dry-run table for nested loop + break vs continue vs goto." }, diagramType: "none", codeLang: "C", code: "for (int i = 1; i <= 3; i++) {\n    if (i == 2) continue;\n    printf(\"%d \", i);\n}", output: "1 3 ", example: "continue skips the current iteration; break exits the innermost loop.", mistakes: ["Infinite loops due to missing increment.", "Overusing goto."], keywords: ["Entry-controlled", "Exit-controlled", "break", "continue"], mcq: { q: "How many times does do-while run if condition is initially false?", opts: ["0", "1", "Infinite", "Undefined"], ans: 1, exp: "do-while checks the condition after the first execution." } }
             ]
           },
           {
             num: 3,
             title: "Arrays, Strings, Functions, Recursion & Complexity Basics",
             weightage: 20,
-            hours: 9,
             pdfPage: 3,
             summary: "1D/multi-D arrays, strings, user-defined functions, prototypes, parameter passing, scope, storage classes, recursion, algorithm analysis.",
             difficultTopics: ["3.2"],
             topics: [
-              { id: "3.1", title: "Arrays, Strings & String Functions", pdfWording: "Introduction to Array, One Dimensional Array, Multi-Dimensional Array, Introduction to String, Character & string Functions, Array of String", pdfPage: 3, status: "partial", learn: { whatIs: "Arrays store contiguous homogeneous elements; C strings are char arrays terminated by '\\0'.", realLife: "Row of numbered lockers.", steps: ["Declare type arr[n].", "Index 0 to n-1.", "Terminate strings with '\\0'."] }, exam: { definition: "A string in C is a null-terminated character array ending with '\\0'.", marks4: "Row-major memory layout formula for 2D array A[R][C]: Base + (i*C + j)*sizeof(elem)." }, diagramType: "none", code: "char s[] = \"GTU\"; /* 'G','T','U','\\0' */", output: "Length 3, size 4 bytes", example: "fgets() is safer than gets() because it bounds input length.", mistakes: ["Buffer overflow from missing null terminator.", "Out-of-bounds indexing."], keywords: ["Contiguous", "Row-major", "Null terminator", "strlen"], mcq: { q: "What character terminates every C string?", opts: ["\\n", "\\0", "EOF", "Space"], ans: 1, exp: "Strings in C are delimited by the null character '\\0'." } },
-              { id: "3.2", title: "Functions, Storage Classes, Recursion & Analysis", pdfWording: "Introduction to User Defined Functions, Using Functions, Function Declaration/Function Prototype, Function Definition, Function call, return statement, Passing Parameters to the function, scope of variables, Storage classes, Recursive Functions, Analysis of Algorithm", pdfPage: 3, status: "partial", learn: { whatIs: "Functions modularize code; storage classes (auto, register, static, extern) govern lifetime, linkage, and scope; recursion calls itself with a base case.", realLife: "Delegating subtasks to specialists.", steps: ["Declare prototype", "Call function", "Execute stack frame", "Return value"] }, exam: { definition: "Recursion is a technique where a function calls itself directly or indirectly until a terminating base condition is met.", marks7: "Storage class table (auto, static, register, extern) + factorial recursion call stack." }, diagramType: "none", code: "int fact(int n) { return (n <= 1) ? 1 : n * fact(n - 1); }", output: "fact(4) = 24", example: "Without a base case, recursion causes stack overflow.", mistakes: ["Confusing scope (visibility) with lifetime (storage duration)."], keywords: ["Prototype", "Storage class", "Recursion", "Base case"], mcq: { q: "Which storage class preserves value across function calls with internal linkage?", opts: ["auto", "register", "static", "extern"], ans: 2, exp: "static local variables persist for the entire program lifetime." } }
+              { id: "3.1", title: "Arrays, Strings & String Functions", pdfWording: "Introduction to Array, One Dimensional Array, Multi-Dimensional Array, Introduction to String, Character & string Functions, Array of String", pdfPage: 3, status: "partial", oneLiner: "Arrays store contiguous homogeneous elements, and C strings are character arrays terminated by '\\0'.", learn: { whatIs: "Arrays store contiguous homogeneous elements; C strings end with '\\0'.", realLife: "Row of numbered lockers.", steps: ["Declare type arr[n].", "Index 0 to n-1.", "Terminate strings with '\\0'."] }, exam: { definition: "A string in C is a null-terminated character array ending with '\\0'.", marks4: "Row-major address formula for 2D arrays." }, diagramType: "none", codeLang: "C", code: "char s[] = \"GTU\";\nprintf(\"%s\\n\", s);", output: "GTU", example: "fgets() is safer than gets() because it bounds input length.", mistakes: ["Buffer overflow from missing null terminator."], keywords: ["Contiguous", "Row-major", "Null terminator", "strlen"], mcq: { q: "What character terminates every C string?", opts: ["\\n", "\\0", "EOF", "Space"], ans: 1, exp: "Strings in C are delimited by '\\0'." } },
+              { id: "3.2", title: "Functions, Storage Classes, Recursion & Analysis", pdfWording: "Introduction to User Defined Functions, Function Prototype, Passing Parameters, Storage classes, Recursive Functions, Analysis of Algorithm", pdfPage: 3, status: "partial", oneLiner: "Functions modularize code, storage classes control lifetime/linkage, and recursion solves problems via a base case.", learn: { whatIs: "Functions modularize code; storage classes govern lifetime and scope; recursion calls itself with a base case.", realLife: "Delegating subtasks to specialists.", steps: ["Declare prototype", "Call function", "Execute stack frame", "Return value"] }, exam: { definition: "Recursion is a technique where a function calls itself until a terminating base condition is met.", marks7: "Storage class table + factorial recursion call stack." }, diagramType: "none", codeLang: "C", code: "int fact(int n) {\n    if (n <= 1) return 1;\n    return n * fact(n - 1);\n}", output: "fact(4) = 24", example: "Without a base case, recursion causes stack overflow.", mistakes: ["Confusing scope with lifetime."], keywords: ["Prototype", "Storage class", "Recursion", "Base case"], mcq: { q: "Which storage class preserves value across function calls?", opts: ["auto", "register", "static", "extern"], ans: 2, exp: "static local variables persist for program lifetime." } }
             ]
           },
           {
             num: 4,
             title: "Pointers, Structures, Unions, Enums & Bit Fields",
             weightage: 25,
-            hours: 12,
             pdfPage: 3,
             summary: "Addresses, &, *, void/NULL pointers, pointer arithmetic, arrays/strings/functions with pointers, malloc/calloc/realloc/free, structs, unions, enums, bit fields.",
             difficultTopics: ["4.1", "4.2"],
             topics: [
-              { id: "4.1", title: "Pointers, Pointer Arithmetic & Dynamic Memory", pdfWording: "Introduction, Understanding Memory Addresses, Address Operator (&), Introduction to Pointers, void Pointer, Null Pointer, Use of Pointers, Arrays and Pointers, Pointer and String, Pointer Arithmetic, Pointers to Pointers, Array of Pointers, Pointers to an Array, Two-dimensional Arrays and Pointers, Pointers to Functions, Dynamic Memory Allocation", pdfPage: 3, status: "partial", learn: { whatIs: "A pointer stores a memory address; pointer arithmetic scales by sizeof(pointed_type); malloc/calloc/realloc/free manage heap memory.", realLife: "House address written on a sticky note.", steps: ["Take &x", "Store in int *p", "Dereference *p", "free() heap blocks"] }, exam: { definition: "A pointer is a derived data type holding the memory address of another object; dynamic allocation reserves heap memory at runtime.", marks7: "Compare malloc vs calloc, pointer to array vs array of pointers, and swap-by-reference example." }, diagramType: "none", code: "int *p = malloc(5 * sizeof(int));\nif (p != NULL) { p[0] = 10; free(p); }", output: "Heap block allocated and freed", example: "p + 1 advances by sizeof(*p) bytes, not necessarily 1 byte.", mistakes: ["Dangling pointers after free()", "Memory leaks", "Dereferencing NULL."], keywords: ["Dereference", "malloc", "calloc", "realloc", "free"], mcq: { q: "Which function initializes allocated heap memory to zero?", opts: ["malloc", "calloc", "realloc", "alloca"], ans: 1, exp: "calloc(n, size) allocates n*size bytes and zero-initializes them." } },
-              { id: "4.2", title: "Structures, Unions, Enums & Bit Fields", pdfWording: "Structure, Structure Declaration, Assessing member of structure, Initialization of Structure, Nesting of Structure, Array of Structure, Array within structure, Structure and Function, Structure and Pointer, Union, Enumeration type, Bit fields", pdfPage: 3, status: "partial", learn: { whatIs: "Structures group heterogeneous fields with separate offsets; unions overlay members in shared memory; enums name integer constants; bit fields pack sub-byte flags.", realLife: "Student ID card (struct) vs shared display slot (union).", steps: ["Define tag", "Access via . or ->", "Account for padding/alignment"] }, exam: { definition: "A union shares the same starting memory address for all its members; its size is at least the size of its largest member.", marks4: "Difference table: struct vs union + bit-field flag example." }, diagramType: "none", code: "struct Flags { unsigned int read:1; unsigned int write:1; };", output: "Compact bit-packed fields", example: "Use -> to access members through a pointer to struct.", mistakes: ["Reading an inactive union member (type-punning UB in strict C)."], keywords: ["struct", "union", "enum", "bit field", "->"], mcq: { q: "Which operator accesses a struct member via a pointer p?", opts: [".", "->", "::", "&"], ans: 1, exp: "p->member is equivalent to (*p).member." } }
+              { id: "4.1", title: "Pointers, Pointer Arithmetic & Dynamic Memory", pdfWording: "Understanding Memory Addresses, Pointers, void Pointer, Null Pointer, Pointer Arithmetic, Dynamic Memory Allocation", pdfPage: 3, status: "partial", oneLiner: "Pointers store memory addresses scaled by type size, and malloc/calloc/realloc/free manage heap memory.", learn: { whatIs: "A pointer stores a memory address; pointer arithmetic scales by sizeof(pointed_type).", realLife: "House address written on a sticky note.", steps: ["Take &x", "Store in int *p", "Dereference *p", "free() heap blocks"] }, exam: { definition: "A pointer is a derived data type holding the memory address of another object.", marks7: "Compare malloc vs calloc + swap-by-reference." }, diagramType: "none", codeLang: "C", code: "int *p = malloc(5 * sizeof(int));\nif (p != NULL) {\n    p[0] = 10;\n    free(p);\n}", output: "Heap block allocated and freed", example: "p + 1 advances by sizeof(*p) bytes.", mistakes: ["Dangling pointers after free()", "Memory leaks"], keywords: ["Dereference", "malloc", "calloc", "free"], mcq: { q: "Which function initializes allocated heap memory to zero?", opts: ["malloc", "calloc", "realloc", "alloca"], ans: 1, exp: "calloc zero-initializes allocated memory." } },
+              { id: "4.2", title: "Structures, Unions, Enums & Bit Fields", pdfWording: "Structure, Union, Enumeration type, Bit fields", pdfPage: 3, status: "partial", oneLiner: "Structures group separate fields, unions share memory across members, enums name constants, and bit fields pack flags.", learn: { whatIs: "Structures group heterogeneous fields; unions share memory; enums name integer constants.", realLife: "Student ID card (struct) vs shared display slot (union).", steps: ["Define tag", "Access via . or ->", "Account for alignment"] }, exam: { definition: "A union shares the same starting memory address for all its members.", marks4: "struct vs union + bit-field flag example." }, diagramType: "none", codeLang: "C", code: "struct Flags {\n    unsigned int read : 1;\n    unsigned int write : 1;\n};", output: "Compact bit-packed fields", example: "Use -> to access members through a pointer to struct.", mistakes: ["Reading an inactive union member."], keywords: ["struct", "union", "enum", "bit field"], mcq: { q: "Which operator accesses a struct member via pointer p?", opts: [".", "->", "::", "&"], ans: 1, exp: "p->member is equivalent to (*p).member." } }
             ]
           },
           {
             num: 5,
             title: "File Handling, Bitwise Operators, CLI & Preprocessor",
             weightage: 20,
-            hours: 8,
             pdfPage: 3,
-            summary: "Text/binary files, fopen/fclose, EOF/feof, random access, bitwise &, |, ^, ~, <<, >>, argc/argv, #define/#ifdef, const/volatile.",
+            summary: "Text/binary files, fopen/fclose, EOF/feof, random access, bitwise ops, argc/argv, preprocessor, type qualifiers.",
             difficultTopics: ["5.1"],
             topics: [
-              { id: "5.1", title: "File I/O, Bitwise Ops, CLI Arguments & Preprocessor", pdfWording: "Using Files in C, Declaration, Opening and Closing of a File, Working with Text Files and Binary Files, Character Input and Output, End of File (EOF), feof() Function, Direct File Input and Output, Files of Records, Random Access to Files of Records, Other File Management Functions: Bitwise Operator (Bitwise AND, Bitwise OR, Bitwise Exclusive-OR, Bitwise NOT, Bitwise Shift Operator), Command-line Arguments, The C Preprocessor, Type Qualifier", pdfPage: 3, status: "partial", learn: { whatIs: "Files persist data on disk; bitwise ops manipulate bits; argc/argv pass startup arguments; preprocessors expand macros; const/volatile qualify types.", realLife: "Filing cabinets (files) and dip switches (bitwise flags).", steps: ["fopen() and check NULL", "Read/write/seek", "fclose()", "Use parenthesized macros"] }, exam: { definition: "fseek/ftell/rewind enable random access in streams; volatile warns the compiler that a variable may change outside program flow.", marks7: "File open modes table + bitwise masking/toggling + command-line argc/argv example." }, diagramType: "none", code: "FILE *fp = fopen(\"data.txt\", \"r\");\nif (!fp) return 1;\n/* read / fseek / fclose(fp) */\nfclose(fp);", output: "Safe file lifecycle", example: "Checking feof(fp) after a read prevents processing the last record twice.", mistakes: ["Using while(!feof(fp)) as the loop condition.", "Unparenthesized macro arguments."], keywords: ["fopen", "fseek", "feof", "argc/argv", "volatile"], mcq: { q: "Which function checks whether EOF has been reached on a stream?", opts: ["eof()", "feof()", "fseek()", "ferror()"], ans: 1, exp: "feof(FILE*) returns non-zero after an end-of-file condition is encountered." } }
+              { id: "5.1", title: "File I/O, Bitwise Ops, CLI Arguments & Preprocessor", pdfWording: "Using Files in C, Bitwise Operator, Command-line Arguments, The C Preprocessor, Type Qualifier", pdfPage: 3, status: "partial", oneLiner: "Files persist data on disk, bitwise operators manipulate bits, argc/argv pass CLI args, and macros/qualifiers control build behavior.", learn: { whatIs: "Files persist data on disk; bitwise ops manipulate bits; argc/argv pass startup arguments.", realLife: "Filing cabinets and dip switches.", steps: ["fopen() and check NULL", "Read/write/seek", "fclose()"] }, exam: { definition: "fseek/ftell/rewind enable random access in streams; volatile warns the compiler of external changes.", marks7: "File modes + bitwise masking + argc/argv." }, diagramType: "none", codeLang: "C", code: "FILE *fp = fopen(\"data.txt\", \"r\");\nif (!fp) return 1;\n/* read / fseek / fclose(fp) */\nfclose(fp);", output: "Safe file lifecycle", example: "Check feof(fp) after a read to avoid duplicating the last record.", mistakes: ["Using while(!feof(fp)) as loop condition."], keywords: ["fopen", "fseek", "feof", "argc/argv", "volatile"], mcq: { q: "Which function checks whether EOF was reached on a stream?", opts: ["eof()", "feof()", "fseek()", "ferror()"], ans: 1, exp: "feof checks EOF after an I/O operation." } }
             ]
           }
         ]
       },
       {
         id: "FCO",
+        order: 2,
+        pdfFileName: "2.pdf",
         name: "Fundamental of Computer Organization",
-        code: "MC01094021",
         examDate: "2027-01-02T10:30:00+05:30",
         examLabel: "2 Jan 2027",
         pdfPages: "9–13 (PDF pp. 9–13)",
         overview: {
           whatIs: "Covers number systems, complements, logic gates, Boolean algebra, K-maps, computer organization, data representation, RTL, microoperations, instruction cycles, addressing modes, and memory hierarchy.",
-          whyStudy: "Explains how hardware executes instructions, represents signed/floating numbers, and balances speed vs capacity in memory.",
+          whyStudy: "Explains how hardware executes instructions, represents signed/floating numbers, and balances speed vs capacity.",
           problemSolved: "Connects mathematical logic and silicon gates to CPU instruction execution.",
-          whatLearn: "Conversions, complements, K-map minimization, bus/CPU architecture, RTL transfers, addressing modes, cache/virtual memory, and RAID.",
-          realLife: "Like understanding a restaurant kitchen's prep stations, order tickets, and pantry shelves.",
+          whatLearn: "Conversions, complements, K-map minimization, bus/CPU architecture, RTL transfers, addressing modes, cache/virtual memory, RAID.",
+          realLife: "Like a restaurant kitchen's prep stations, order tickets, and pantry shelves.",
           prereq: "Basic math and introductory digital concepts.",
-          unitFlow: "Unit 1 (Number Systems & Gates) -> Unit 2 (Boolean & K-Maps) -> Unit 3 (Computer Structure & Data) -> Unit 4 (RTL & CPU) -> Unit 5 (Memory & RAID).",
-          examTypes: "Numerical conversions, complement subtraction, K-map grouping, architecture diagrams, RTL sequences, cache/RAID comparisons.",
-          highWeightage: "Unit 2 (25%, ~17.5 est. marks), Unit 4 (25%, ~17.5 est. marks), Unit 3 (20%).",
+          unitFlow: "Unit 1 -> Unit 2 -> Unit 3 -> Unit 4 -> Unit 5",
+          examTypes: "Conversions, complement subtraction, K-map grouping, architecture diagrams, RTL sequences, cache/RAID comparisons.",
+          highWeightage: "Unit 2 (25%), Unit 4 (25%), Unit 3 (20%).",
           studyTip: "Always show step-by-step arithmetic and Gray-code K-map cell labels."
         },
         units: [
-          { num: 1, title: "Number System and Logic Gates", weightage: 15, hours: 4, pdfPage: 10, summary: "Binary/octal/decimal/hex conversions, r's and (r-1)'s complements, AND, OR, NOT, NAND, NOR.", difficultTopics: ["1.1"], topics: [
-            { id: "1.1", title: "Number Systems, Complements & Logic Gates", pdfWording: "Number System: Decimal System, Two-state Devices, Counting in Binary System, Binary Addition and Subtraction, Converting Decimal Number to Binary Numbers, Use of Complements to represent negative numbers in binary and other number systems, Octal and Hexadecimal Number System. Basic Logic Gates", pdfPage: 10, status: "complete", learn: { whatIs: "Computers represent values in binary; complements turn subtraction into addition; logic gates implement Boolean operations.", realLife: "Light switches wired in series (AND) or parallel (OR).", steps: ["Divide integer part by base; multiply fraction by base.", "Take 2's complement (invert + 1) for signed subtraction."] }, exam: { definition: "In 2's complement subtraction M - N: add M + (2's complement of N); if carry out occurs, discard it for positive result.", marks7: "Solved conversion (156.625)_10 -> binary, 2's complement subtraction, NAND/NOR truth tables." }, diagramType: "gates", code: "Example: (25)10 = 11001_2 ; (25)16 = 37_10", output: "Verify carry/borrow rules in exam", example: "NAND and NOR are universal gates because any Boolean function can be built from them.", mistakes: ["Forgetting Gray-code ordering or discarding carry incorrectly."], keywords: ["Radix", "2's complement", "Universal gate", "Truth table"], mcq: { q: "Which gates are universal gates?", opts: ["AND & OR", "NAND & NOR", "XOR & XNOR", "NOT & Buffer"], ans: 1, exp: "NAND and NOR can each implement any Boolean function." } }
+          { num: 1, title: "Number System and Logic Gates", weightage: 15, pdfPage: 10, summary: "Binary/octal/decimal/hex conversions, complements, AND, OR, NOT, NAND, NOR.", difficultTopics: ["1.1"], topics: [
+            { id: "1.1", title: "Number Systems, Complements & Logic Gates", pdfWording: "Number System, Complements, Basic Logic Gates, NAND and NOR Gates", pdfPage: 10, status: "complete", oneLiner: "Number complements turn subtraction into addition, while logic gates (especially NAND/NOR) implement Boolean logic.", learn: { whatIs: "Computers represent values in binary; complements turn subtraction into addition.", realLife: "Light switches wired in series (AND) or parallel (OR).", steps: ["Convert integer/fraction bases.", "Take 2's complement for signed subtraction."] }, exam: { definition: "In 2's complement subtraction M - N: add M + (2's complement of N).", marks7: "Conversions + 2's complement subtraction + NAND/NOR truth tables." }, diagramType: "gates", codeLang: "Formula", code: "2's Complement = (1's Complement) + 1\n(25)10 = 11001_2", output: "Signed binary representation", example: "NAND and NOR are universal gates.", mistakes: ["Forgetting Gray-code ordering."], keywords: ["Radix", "2's complement", "Universal gate"], mcq: { q: "Which gates are universal gates?", opts: ["AND & OR", "NAND & NOR", "XOR & XNOR", "NOT & Buffer"], ans: 1, exp: "NAND and NOR can implement any Boolean function." } }
           ]},
-          { num: 2, title: "Fundamental Concepts of Boolean Algebra & K-Maps", weightage: 25, hours: 8, pdfPage: 10, summary: "Boolean laws, De Morgan, duality, SOP/POS, 2/3/4-variable K-maps, don't-care conditions.", difficultTopics: ["2.1"], topics: [
-            { id: "2.1", title: "Boolean Laws, Canonical Forms & K-Map Simplification", pdfWording: "Basic Laws of Boolean Algebra, De Morgan's Theorems, Basic Duality, SOP, POS, Karnaugh Maps 2, 3, 4 Variables, Don't Care Conditions", pdfPage: 10, status: "partial", learn: { whatIs: "Boolean algebra simplifies logic equations; K-maps visually group adjacent minterms (including wrap-around and don't-cares).", realLife: "Grouping neighboring seats on a map to buy one group pass.", steps: ["Plot 1s (and d for don't-cares).", "Form largest power-of-2 groups.", "Write prime implicant terms."] }, exam: { definition: "De Morgan's theorems state (A+B)' = A'B' and (AB)' = A'+B'.", marks7: "4-variable K-map grouping with don't-care terms and SOP/POS conversion." }, diagramType: "none", code: "De Morgan: (X.Y)' = X' + Y' ; (X+Y)' = X'.Y'", output: "Minimal SOP expression", example: "Don't-care (X/d) cells may be included in a group only if they reduce gate count.", mistakes: ["Grouping diagonal cells or non-power-of-two sizes."], keywords: ["Minterm", "Maxterm", "Prime implicant", "Don't care"], mcq: { q: "De Morgan's law converts AND-OR into:", opts: ["OR-AND", "NAND-NAND / NOR-NOR", "XOR-XNOR", "Identity"], ans: 1, exp: "Complementing expressions swaps AND/OR and complements literals." } }
+          { num: 2, title: "Fundamental Concepts of Boolean Algebra & K-Maps", weightage: 25, pdfPage: 10, summary: "Boolean laws, De Morgan, duality, SOP/POS, 2/3/4-variable K-maps, don't-care conditions.", difficultTopics: ["2.1"], topics: [
+            { id: "2.1", title: "Boolean Laws, Canonical Forms & K-Map Simplification", pdfWording: "Basic Laws of Boolean Algebra, De Morgan's Theorems, SOP, POS, Karnaugh Maps 2, 3, 4 Variables, Don't Care Conditions", pdfPage: 10, status: "partial", oneLiner: "Boolean algebra and Gray-code Karnaugh maps simplify logic expressions by grouping adjacent minterms and don't-cares.", learn: { whatIs: "K-maps visually group adjacent minterms to reduce gate count.", realLife: "Grouping neighboring seats on a map.", steps: ["Plot 1s and don't-cares.", "Form power-of-2 groups.", "Write simplified SOP/POS."] }, exam: { definition: "De Morgan's theorems state (A+B)' = A'B' and (AB)' = A'+B'.", marks7: "4-variable K-map grouping with don't-cares." }, diagramType: "none", codeLang: "Boolean", code: "(X . Y)' = X' + Y'\n(X + Y)' = X' . Y'", output: "Minimal SOP expression", example: "Don't-care cells are grouped only when they simplify the expression.", mistakes: ["Grouping diagonal cells."], keywords: ["Minterm", "Maxterm", "Don't care"], mcq: { q: "De Morgan's law converts AND-OR into:", opts: ["OR-AND", "NAND-NAND / NOR-NOR", "XOR-XNOR", "Identity"], ans: 1, exp: "Complementing expressions swaps AND/OR and complements literals." } }
           ]},
-          { num: 3, title: "Basic Structure of Computers & Data Representation", weightage: 20, hours: 6, pdfPage: 11, summary: "Functional units, bus structures, multiprocessors, fixed/floating-point representation, error detection codes.", difficultTopics: ["3.1"], topics: [
-            { id: "3.1", title: "Computer Architecture, Performance & Data Representation", pdfWording: "Computer Types, Functional unit, Basic OPERATIONAL concepts, Bus structures, Software, Performance, multiprocessors and multi computers. Data Representation. Fixed Point Representation. Floating - Point Representation. Error Detection codes", pdfPage: 11, status: "partial", learn: { whatIs: "CPU, memory, and I/O communicate over buses; numbers use fixed or floating point; parity/CRC detect transmission errors.", realLife: "Check digits on ISBN/barcodes.", steps: ["Identify sign, exponent, mantissa.", "Check parity bit sum."] }, exam: { definition: "Floating-point representation separates sign, biased exponent, and significand to represent wide dynamic ranges.", marks7: "Functional units diagram, single/double bus comparison, IEEE-style concept & parity check." }, diagramType: "none", code: "Value ~ (-1)^S * (1.M) * 2^(E - Bias)", output: "Wide range representation", example: "Even parity sets the parity bit so total 1s in the codeword is even.", mistakes: ["Confusing multiprocessors (shared memory) with multicomputers (distributed memory)."], keywords: ["Bus", "Parity", "IEEE floating point", "Multiprocessor"], mcq: { q: "Multiprocessors primarily share:", opts: ["Only disks", "Physical memory address space", "Monitors", "Keyboards"], ans: 1, exp: "Tightly coupled multiprocessors share common memory." } }
+          { num: 3, title: "Basic Structure of Computers & Data Representation", weightage: 20, pdfPage: 11, summary: "Functional units, bus structures, multiprocessors, fixed/floating-point representation, error detection codes.", difficultTopics: ["3.1"], topics: [
+            { id: "3.1", title: "Computer Architecture, Performance & Data Representation", pdfWording: "Computer Types, Functional unit, Bus structures, Multiprocessors, Fixed/Floating Point, Error Detection codes", pdfPage: 11, status: "partial", oneLiner: "CPU, memory, and I/O exchange data over buses using fixed/floating-point formats and parity/error checks.", learn: { whatIs: "Functional units coordinate via buses; parity detects transmission errors.", realLife: "Barcode check digits.", steps: ["Identify sign, exponent, mantissa.", "Verify parity bit."] }, exam: { definition: "Floating-point representation separates sign, exponent, and mantissa for wide ranges.", marks7: "Functional units + bus comparison + parity." }, diagramType: "none", codeLang: "Formula", code: "Value ~ (-1)^S * (1.M) * 2^(E - Bias)", output: "Floating-point encoding", example: "Even parity keeps total 1s even.", mistakes: ["Confusing multiprocessors with multicomputers."], keywords: ["Bus", "Parity", "Floating point"], mcq: { q: "Multiprocessors primarily share:", opts: ["Only disks", "Physical memory address space", "Monitors", "Keyboards"], ans: 1, exp: "Tightly coupled multiprocessors share memory." } }
           ]},
-          { num: 4, title: "Register Transfer Language, Microoperations & CPU", weightage: 25, hours: 8, pdfPage: 11, summary: "RTL, bus/memory transfers, arithmetic/logic/shift microoperations, ALU, instruction cycle, registers, formats, addressing modes.", difficultTopics: ["4.1"], topics: [
-            { id: "4.1", title: "RTL, Microoperations, Instruction Cycle & Addressing Modes", pdfWording: "Register Transfer language. Register Transfer Bus and memory transfers, Arithmetic Mircrooperatiaons, logic micro operations, shift micro operations, Arithmetic logic shift unit. Instruction codes. Computer Registers Computer instructions - Instruction cycle. Memory Reference Instructions. Input Output and Interrupt. Instruction formats. Addressing modes", pdfPage: 11, status: "partial", learn: { whatIs: "RTL writes register transfers symbolically; microoperations execute inside ALU; addressing modes specify where operands live.", realLife: "Direct address = street address; indirect = forwarding note; register = pocket.", steps: ["Fetch", "Decode", "Execute", "Interrupt check"] }, exam: { definition: "Register Transfer Language (RTL) specifies microoperation sequences between registers using R2 <- R1 notation.", marks7: "Fetch-decode-execute cycle + direct, indirect, immediate, register, and indexed addressing modes." }, diagramType: "none", code: "MAR <- PC; MDR <- M[MAR]; IR <- MDR; PC <- PC + 1;", output: "Instruction fetch micro-sequence", example: "Indirect addressing reads an address from memory to obtain the effective address.", mistakes: ["PDF typo 'Mircrooperatiaons' -> write Microoperations."], keywords: ["RTL", "Fetch-decode-execute", "Effective address", "Interrupt"], mcq: { q: "Which addressing mode stores the operand directly inside the instruction?", opts: ["Indirect", "Immediate", "Indexed", "Relative"], ans: 1, exp: "Immediate addressing embeds the constant operand directly." } }
+          { num: 4, title: "Register Transfer Language, Microoperations & CPU", weightage: 25, pdfPage: 11, summary: "RTL, bus/memory transfers, arithmetic/logic/shift microoperations, ALU, instruction cycle, registers, formats, addressing modes.", difficultTopics: ["4.1"], topics: [
+            { id: "4.1", title: "RTL, Microoperations, Instruction Cycle & Addressing Modes", pdfWording: "Register Transfer language, Microoperations, Instruction cycle, Memory Reference, Addressing modes", pdfPage: 11, status: "partial", oneLiner: "RTL expresses register-level microoperations inside the fetch-decode-execute cycle and addressing modes locate operands.", learn: { whatIs: "RTL specifies data transfers symbolically between registers.", realLife: "Direct address vs forwarding note.", steps: ["Fetch", "Decode", "Execute", "Interrupt check"] }, exam: { definition: "RTL specifies microoperation sequences using R2 <- R1 notation.", marks7: "Instruction cycle + addressing modes." }, diagramType: "none", codeLang: "RTL", code: "MAR <- PC;\nMDR <- M[MAR];\nIR  <- MDR;\nPC  <- PC + 1;", output: "Fetch micro-sequence", example: "Immediate addressing embeds the constant inside the instruction.", mistakes: ["PDF typo 'Mircrooperatiaons' -> Microoperations."], keywords: ["RTL", "Fetch-decode-execute", "Addressing mode"], mcq: { q: "Which addressing mode stores the operand directly inside the instruction?", opts: ["Indirect", "Immediate", "Indexed", "Relative"], ans: 1, exp: "Immediate addressing embeds the operand directly." } }
           ]},
-          { num: 5, title: "The Memory System", weightage: 15, hours: 4, pdfPage: 11, summary: "Semiconductor RAM, ROM, cache memory performance, virtual memory, secondary storage, RAID.", difficultTopics: ["5.1"], topics: [
-            { id: "5.1", title: "RAM, ROM, Cache, Virtual Memory & RAID", pdfWording: "Basic concepts semiconductor RAM memories. Read-only memories Cache memories performance considerations, Virtual memories secondary storage. Introduction to RAID", pdfPage: 11, status: "partial", learn: { whatIs: "Memory hierarchy trades cost for speed; cache exploits locality; virtual memory uses paging; RAID improves reliability/throughput.", realLife: "Desk drawer (cache) vs filing cabinet (disk).", steps: ["Check L1/L2 cache", "On miss, fetch block", "Translate virtual->physical via TLB/page table"] }, exam: { definition: "Average access time = h*Tc + (1-h)*Tm where h is hit ratio, Tc is cache access time, and Tm is main memory miss penalty.", marks7: "SRAM vs DRAM, direct/associative/set-associative cache, RAID 0/1/5 comparison." }, diagramType: "none", code: "AMAT = h * Tc + (1 - h) * Tm", output: "Average Memory Access Time", example: "RAID 1 mirrors data for fault tolerance; RAID 0 stripes for speed without parity.", mistakes: ["Claiming RAID 0 provides redundancy (it does not)."], keywords: ["Hit ratio", "Locality", "Paging", "RAID"], mcq: { q: "Which RAID level provides mirroring without parity?", opts: ["RAID 0", "RAID 1", "RAID 5", "RAID 6"], ans: 1, exp: "RAID 1 duplicates data across mirrored disks." } }
+          { num: 5, title: "The Memory System", weightage: 15, pdfPage: 11, summary: "Semiconductor RAM, ROM, cache performance, virtual memory, secondary storage, RAID.", difficultTopics: ["5.1"], topics: [
+            { id: "5.1", title: "RAM, ROM, Cache, Virtual Memory & RAID", pdfWording: "RAM, ROM, Cache memories, Virtual memories, Secondary storage, RAID", pdfPage: 11, status: "partial", oneLiner: "Memory hierarchy balances speed and cost via cache and virtual memory, while RAID improves throughput and fault tolerance.", learn: { whatIs: "Cache exploits locality; virtual memory maps logical to physical pages.", realLife: "Desk drawer vs filing cabinet.", steps: ["Check cache", "Handle miss", "Translate via page table"] }, exam: { definition: "AMAT = h*Tc + (1-h)*Tm where h is hit ratio.", marks7: "SRAM vs DRAM + cache mapping + RAID levels." }, diagramType: "none", codeLang: "Formula", code: "AMAT = h * Tc + (1 - h) * Tm", output: "Average Memory Access Time", example: "RAID 1 mirrors data; RAID 0 stripes without parity.", mistakes: ["Claiming RAID 0 has redundancy."], keywords: ["Hit ratio", "Paging", "RAID"], mcq: { q: "Which RAID level provides mirroring without parity?", opts: ["RAID 0", "RAID 1", "RAID 5", "RAID 6"], ans: 1, exp: "RAID 1 mirrors data across disks." } }
           ]}
         ]
       },
       {
         id: "RDBMS",
+        order: 3,
+        pdfFileName: "3.pdf",
         name: "Relational Database Management Systems",
-        code: "MC01094031",
         examDate: "2027-01-04T10:30:00+05:30",
         examLabel: "4 Jan 2027",
         pdfPages: "14–24 (PDF pp. 14–24)",
         overview: {
           whatIs: "Covers DBMS concepts, three-schema architecture, ER/EER and UML modeling, functional dependencies, normalization up to 4NF/BCNF, transactions/ACID/serializability, relational model, and SQL.",
-          whyStudy: "Reliable data storage, integrity constraints, multi-user concurrency, and structured querying power almost every enterprise application.",
-          problemSolved: "Eliminates redundancy, anomalies, and race conditions found in ad-hoc file systems.",
+          whyStudy: "Reliable data storage, integrity constraints, multi-user concurrency, and structured querying power enterprise apps.",
+          problemSolved: "Eliminates redundancy, anomalies, and race conditions.",
           whatLearn: "Architecture, ER-to-relational mapping, 1NF–BCNF–4NF decomposition, schedules, and application-oriented SQL.",
           realLife: "Bank ledgers where transfers must either complete fully or roll back cleanly.",
           prereq: "Basic computing knowledge.",
-          unitFlow: "Unit 1 (DBMS & Architecture) -> Unit 2 (ER/EER & Mapping) -> Unit 3 (Dependencies & Normalization) -> Unit 4 (Transactions & Relational Model) -> Unit 5 (Application SQL).",
-          examTypes: "Architecture diagrams, ER/EER mapping, step-by-step normalization, conflict serializability tests, application-oriented SQL queries.",
-          highWeightage: "Unit 2 (25%), Unit 4 (25%), Unit 3 (20%). Note: PDF restricts Unit 5 theory questions to higher-order/application-oriented SQL.",
-          studyTip: "Always verify candidate keys and lossless/dependency-preserving properties during decomposition."
+          unitFlow: "Unit 1 -> Unit 2 -> Unit 3 -> Unit 4 -> Unit 5",
+          examTypes: "Architecture diagrams, ER/EER mapping, normalization, conflict serializability, application SQL.",
+          highWeightage: "Unit 2 (25%), Unit 4 (25%), Unit 3 (20%). Unit 5 theory is application-oriented SQL.",
+          studyTip: "Always verify candidate keys and lossless/dependency-preserving decomposition."
         },
         units: [
-          { num: 1, title: "Introduction to Database System", weightage: 15, hours: 6, pdfPage: 15, summary: "Data vs DB vs DBMS, actors/workers, three-schema architecture, data independence, languages, client/server.", difficultTopics: ["1.1"], topics: [
-            { id: "1.1", title: "DBMS Concepts, Three-Schema Architecture & Data Independence", pdfWording: "Database and Users: Introduction, Characteristics of Database Approach, Actors on Scene, Workers behind the Scene, Advantages, Data Models, Schemas, Instances, three schema architectures and data independence, Database Languages, Centralized and client/Server Architecture", pdfPage: 15, status: "complete", learn: { whatIs: "Three-schema architecture separates external views, conceptual schema, and internal storage so changes in one layer minimize disruption.", realLife: "Dashboard (external), business rules (conceptual), engine bay (internal).", steps: ["External level", "Conceptual level", "Internal level"] }, exam: { definition: "Logical data independence is the ability to change the conceptual schema without changing external schemas; physical data independence hides storage changes.", marks7: "Three-schema diagram + logical vs physical independence + DDL/DML/DCL." }, diagramType: "none", code: "External <-> Conceptual <-> Internal", output: "Decoupled schema layers", example: "Adding an index on EMP(dept_no) illustrates physical data independence.", mistakes: ["Swapping logical and physical data independence."], keywords: ["Three-schema", "Data independence", "Schema", "Instance"], mcq: { q: "Adding a B+ tree index primarily demonstrates:", opts: ["Logical independence", "Physical data independence", "Referential integrity", "2NF"], ans: 1, exp: "Indexes affect storage layout without altering logical schemas." } }
+          { num: 1, title: "Introduction to Database System", weightage: 15, pdfPage: 15, summary: "DBMS concepts, users, three-schema architecture, data independence, languages, client/server.", difficultTopics: ["1.1"], topics: [
+            { id: "1.1", title: "DBMS Concepts, Three-Schema Architecture & Data Independence", pdfWording: "Characteristics of Database Approach, Three-schema architecture, Data independence, DBMS Languages", pdfPage: 15, status: "complete", oneLiner: "Three-schema architecture separates external views, conceptual schema, and physical storage to achieve data independence.", learn: { whatIs: "Separates user views, logical schema, and physical storage.", realLife: "Dashboard, business rules, and engine bay.", steps: ["External", "Conceptual", "Internal"] }, exam: { definition: "Physical data independence hides storage changes; logical hides schema changes.", marks7: "Three-schema diagram + independence types." }, diagramType: "none", codeLang: "Architecture", code: "External <-> Conceptual <-> Internal", output: "Decoupled schema layers", example: "Adding an index demonstrates physical data independence.", mistakes: ["Swapping logical and physical independence."], keywords: ["Three-schema", "Data independence"], mcq: { q: "Adding an index primarily demonstrates:", opts: ["Logical independence", "Physical data independence", "2NF", "ACID"], ans: 1, exp: "Indexes change storage without altering logical schemas." } }
           ]},
-          { num: 2, title: "Entity Relationship Diagram & Mapping", weightage: 25, hours: 11, pdfPage: 15, summary: "Design phases, entities, attributes, keys, relationships, weak entities, UML class diagrams, EER specialization/generalization, mapping.", difficultTopics: ["2.1"], topics: [
-            { id: "2.1", title: "ER, EER, UML Class Diagrams & Relational Mapping", pdfWording: "Entity types, Entity Sets, Attributes and keys, Relationship Types, Weak entity Types, UML class diagram, Higher degree relationships, Specialization and Generalization, ER and EER to Relational Mapping", pdfPage: 15, status: "partial", learn: { whatIs: "ER/EER models capture entities and relationships before converting them into relational tables with primary/foreign keys.", realLife: "Architectural blueprint before pouring concrete.", steps: ["Map strong entities", "Map weak entities with owner PK", "Map M:N to junction table", "Map EER subclasses"] }, exam: { definition: "A weak entity has no key attributes of its own and depends on an identifying owner entity via partial key and identifying relationship.", marks7: "7-step ER-to-relational mapping + EER specialization options." }, diagramType: "none", code: "DEPENDENT(essn, dependent_name, sex, bdate) -- FK essn -> EMPLOYEE(ssn)", output: "Mapped relational schema", example: "M:N relationship between STUDENT and COURSE becomes ENROLLMENT(sid, cid, grade).", mistakes: ["Forgetting partial key + owner PK for weak entities."], keywords: ["Weak entity", "Cardinality", "Specialization", "Mapping"], mcq: { q: "How is a binary M:N relationship mapped in relational schemas?", opts: ["Add FK to one side", "Create a separate relation with both FKs", "Merge tables", "Drop keys"], ans: 1, exp: "M:N relationships require a junction table holding both foreign keys." } }
+          { num: 2, title: "Entity Relationship Diagram & Mapping", weightage: 25, pdfPage: 15, summary: "Entities, attributes, keys, relationships, weak entities, UML class diagrams, EER mapping.", difficultTopics: ["2.1"], topics: [
+            { id: "2.1", title: "ER, EER, UML Class Diagrams & Relational Mapping", pdfWording: "Entity types, Attributes, Weak entity, UML class diagram, Specialization, Generalization, Mapping", pdfPage: 15, status: "partial", oneLiner: "ER/EER models capture domain entities and map into relational tables with primary and foreign keys.", learn: { whatIs: "Converts conceptual diagrams into relational tables.", realLife: "Architectural blueprint before building.", steps: ["Map strong entities", "Map weak entities", "Map M:N junction tables"] }, exam: { definition: "A weak entity relies on an identifying owner entity and partial key.", marks7: "ER-to-relational mapping steps." }, diagramType: "none", codeLang: "SQL DDL", code: "CREATE TABLE DEPENDENT (\n  essn INT,\n  dependent_name VARCHAR(50),\n  FOREIGN KEY (essn) REFERENCES EMPLOYEE(ssn)\n);", output: "Mapped weak entity table", example: "M:N relationships become junction tables.", mistakes: ["Forgetting partial key + owner PK."], keywords: ["Weak entity", "Cardinality", "Mapping"], mcq: { q: "How is an M:N relationship mapped?", opts: ["Single FK", "Junction table with both FKs", "Drop PK", "Merge views"], ans: 1, exp: "M:N requires a junction table." } }
           ]},
-          { num: 3, title: "Database Design & Normalization", weightage: 20, hours: 11, pdfPage: 15, summary: "Informal guidelines, FDs, 1NF, 2NF, 3NF, BCNF, MVDs, 4NF.", difficultTopics: ["3.1"], topics: [
-            { id: "3.1", title: "Functional Dependencies, Normal Forms (1NF–BCNF) & 4NF", pdfWording: "Informal Design Guidelines for Relational Schema, Functional Dependencies, Normal Forms based on Primary keys, General definitions of 1NF, 2NF and 3NF, Boyce-Codd Normal Forms (BCNF), Multi-valued Dependency and Fourth Normal Form", pdfPage: 15, status: "partial", learn: { whatIs: "Normalization removes update/insert/delete anomalies by decomposing tables based on functional and multivalued dependencies.", realLife: "Separating customer address from order lines.", steps: ["Find FDs and candidate keys", "Remove repeating groups (1NF)", "Remove partial (2NF), transitive (3NF), non-key determinant (BCNF), MVD (4NF)"] }, exam: { definition: "BCNF requires that for every non-trivial FD X -> Y, X must be a superkey.", marks7: "Step-by-step decomposition example showing anomalies and final normal form." }, diagramType: "none", code: "FD: X -> Y ; MVD: X ->> Y|Z", output: "Lossless, dependency-preserving schema", example: "Every BCNF relation is in 3NF, but a 3NF relation with overlapping candidate keys may violate BCNF.", mistakes: ["Claiming 3NF always satisfies BCNF."], keywords: ["Functional dependency", "Candidate key", "BCNF", "4NF"], mcq: { q: "Which normal form eliminates non-trivial MVD anomalies outside keys?", opts: ["1NF", "2NF", "3NF", "4NF"], ans: 3, exp: "Fourth Normal Form (4NF) addresses multivalued dependencies." } }
+          { num: 3, title: "Database Design & Normalization", weightage: 20, pdfPage: 15, summary: "FDs, 1NF, 2NF, 3NF, BCNF, MVDs, 4NF.", difficultTopics: ["3.1"], topics: [
+            { id: "3.1", title: "Functional Dependencies, Normal Forms (1NF–BCNF) & 4NF", pdfWording: "Functional Dependencies, 1NF, 2NF, 3NF, BCNF, Multi-valued Dependency, 4NF", pdfPage: 15, status: "partial", oneLiner: "Normalization decomposes tables using functional and multivalued dependencies to eliminate redundancy and anomalies.", learn: { whatIs: "Removes update, insert, and delete anomalies.", realLife: "Separating customer address from orders.", steps: ["Find keys", "Decompose to 1NF/2NF/3NF/BCNF/4NF"] }, exam: { definition: "BCNF requires every non-trivial FD X -> Y to have X as a superkey.", marks7: "Step-by-step decomposition example." }, diagramType: "none", codeLang: "FD Notation", code: "X -> Y  (Functional Dependency)\nX ->> Y|Z (Multivalued Dependency)", output: "Lossless normalized relations", example: "4NF removes non-trivial MVD anomalies.", mistakes: ["Claiming 3NF always satisfies BCNF."], keywords: ["FD", "BCNF", "4NF"], mcq: { q: "Which normal form removes non-trivial MVD anomalies?", opts: ["1NF", "2NF", "3NF", "4NF"], ans: 3, exp: "4NF addresses multivalued dependencies." } }
           ]},
-          { num: 4, title: "Transaction Processing & Relational Model", weightage: 25, hours: 10, pdfPage: 16, summary: "Transactions, ACID, recoverability, conflict/view serializability, relational constraints.", difficultTopics: ["4.1"], topics: [
-            { id: "4.1", title: "ACID Properties, Recoverability, Serializability & Constraints", pdfWording: "Introduction to Transaction Processing, Transaction and System concepts, Desirable properties of Transactions, characterizing Schedules based on recoverability and Serializability, Relational Model concepts, Relational Model constraints", pdfPage: 16, status: "partial", learn: { whatIs: "ACID guarantees reliable transactions; serializability checks whether concurrent schedules match a serial execution.", realLife: "Two tellers updating the same savings account simultaneously.", steps: ["Build precedence graph", "Check for cycles (conflict serializability)", "Verify cascading/recoverability"] }, exam: { definition: "A schedule is conflict-serializable if its precedence (serialization) graph is acyclic.", marks7: "ACID explanation + precedence graph conflict test + entity/referential integrity." }, diagramType: "none", code: "Precedence graph: Ti -> Tj if conflicting op in Ti precedes Tj", output: "Acyclic => Conflict Serializable", example: "Dirty reads from an uncommitted transaction can violate recoverability.", mistakes: ["Confusing atomicity (all-or-nothing) with isolation."], keywords: ["ACID", "Precedence graph", "Serializability", "Recoverable"], mcq: { q: "A schedule is conflict serializable iff its precedence graph is:", opts: ["Complete", "Acyclic", "Bipartite", "Connected"], ans: 1, exp: "Cycles in the precedence graph indicate conflicting non-serializable orderings." } }
+          { num: 4, title: "Transaction Processing & Relational Model", weightage: 25, pdfPage: 16, summary: "ACID, recoverability, serializability, relational constraints.", difficultTopics: ["4.1"], topics: [
+            { id: "4.1", title: "ACID Properties, Recoverability, Serializability & Constraints", pdfWording: "ACID properties, Recoverability, Serializability, Relational constraints", pdfPage: 16, status: "partial", oneLiner: "ACID and serializability ensure concurrent database transactions remain consistent and recoverable.", learn: { whatIs: "Checks whether concurrent schedules match serial execution.", realLife: "Two tellers updating one account.", steps: ["Build precedence graph", "Check cycles"] }, exam: { definition: "A schedule is conflict-serializable iff its precedence graph is acyclic.", marks7: "ACID + precedence graph test." }, diagramType: "none", codeLang: "Schedule", code: "Ti -> Tj  (if conflicting ops order Ti before Tj)", output: "Acyclic => Conflict Serializable", example: "Dirty reads can violate recoverability.", mistakes: ["Confusing atomicity with isolation."], keywords: ["ACID", "Serializability", "Recoverable"], mcq: { q: "Conflict serializability requires a precedence graph that is:", opts: ["Complete", "Acyclic", "Cyclic", "Disconnected"], ans: 1, exp: "Cycles indicate conflicting non-serializable schedules." } }
           ]},
-          { num: 5, title: "SQL Concepts (Application-Oriented)", weightage: 15, hours: 7, pdfPage: 16, summary: "DDL, DML, DCL, constraints, joins, subqueries, set ops, views, TCL (COMMIT, ROLLBACK, SAVEPOINT). Higher-order/application questions only.", difficultTopics: ["5.1"], topics: [
-            { id: "5.1", title: "Application-Oriented SQL Queries, Joins, Subqueries & TCL", pdfWording: "Basics of SQL, DDL, DML, DCL, constraints, IN, aggregate/built-in functions, set operations, sub-queries, correlated sub-queries, GROUP BY, HAVING, ORDER BY, joins, EXISTS/ANY/ALL, views, COMMIT, ROLLBACK, SAVEPOINT", pdfPage: 16, status: "complete", learn: { whatIs: "SQL defines, queries, and controls relational data; Unit 5 focuses on applied queries rather than rote definitions.", realLife: "Filtering orders by customer rating or finding departments with zero employees.", steps: ["Identify tables & join keys", "Filter rows (WHERE) then groups (HAVING)", "Use TCL for atomic multi-step edits"] }, exam: { definition: "Correlated subqueries reference columns from the outer query and are evaluated per outer row (or equivalent join/EXISTS).", marks7: "Application SQL: highest-paid per department, customers with no orders, SAVEPOINT + ROLLBACK." }, diagramType: "none", code: "SELECT d.dept_name\nFROM DEPARTMENT d\nWHERE NOT EXISTS (\n  SELECT 1 FROM EMPLOYEE e WHERE e.dept_no = d.dept_no\n);", output: "Departments having no employees", example: "Use HAVING for aggregate filters; use WHERE before GROUP BY.", mistakes: ["Using WHERE instead of HAVING on COUNT/SUM.", "Oracle-specific syntax noted where used."], keywords: ["JOIN", "EXISTS", "HAVING", "SAVEPOINT", "Correlated subquery"], mcq: { q: "Which clause filters grouped aggregate results?", opts: ["WHERE", "HAVING", "ORDER BY", "DISTINCT"], ans: 1, exp: "HAVING filters groups after aggregation." } }
+          { num: 5, title: "SQL Concepts (Application-Oriented)", weightage: 15, pdfPage: 16, summary: "DDL, DML, DCL, constraints, joins, subqueries, set ops, views, TCL. Higher-order/application questions only.", difficultTopics: ["5.1"], topics: [
+            { id: "5.1", title: "Application-Oriented SQL Queries, Joins, Subqueries & TCL", pdfWording: "DDL, DML, DCL, Constraints, Joins, Subqueries, GROUP BY, HAVING, Views, COMMIT, ROLLBACK, SAVEPOINT", pdfPage: 16, status: "complete", oneLiner: "Unit 5 applies joins, correlated subqueries, grouping, and transaction control to real database problems.", learn: { whatIs: "Solves multi-table filtering and atomic edits with SQL.", realLife: "Finding departments with zero employees.", steps: ["Join tables", "Filter WHERE/HAVING", "Use TCL"] }, exam: { definition: "Correlated subqueries reference outer-query columns per row.", marks7: "Application SQL with joins/EXISTS/SAVEPOINT." }, diagramType: "none", codeLang: "SQL", code: "SELECT d.dept_name\nFROM DEPARTMENT d\nWHERE NOT EXISTS (\n    SELECT 1\n    FROM EMPLOYEE e\n    WHERE e.dept_no = d.dept_no\n);", output: "Departments having no employees", example: "Use HAVING for aggregate filters.", mistakes: ["Using WHERE on aggregates."], keywords: ["JOIN", "EXISTS", "HAVING", "SAVEPOINT"], mcq: { q: "Which clause filters grouped aggregate results?", opts: ["WHERE", "HAVING", "ORDER BY", "DISTINCT"], ans: 1, exp: "HAVING filters groups after aggregation." } }
           ]}
         ]
       },
       {
         id: "JAVA",
+        order: 4,
+        pdfFileName: "4.pdf",
         name: "Object Oriented Programming using JAVA",
-        code: "MC01094041",
         examDate: "2027-01-05T10:30:00+05:30",
         examLabel: "5 Jan 2027",
         pdfPages: "25–34 (PDF pp. 25–34)",
         overview: {
           whatIs: "Covers Java fundamentals, bytecode, JVM/JRE/JDK, OOP principles, classes/constructors, inheritance, packages, interfaces, exceptions, autoboxing, java.lang, Collections, multithreading, generics, and I/O.",
-          whyStudy: "Teaches platform-independent object-oriented design, type-safe collections, concurrent execution, and structured error handling.",
-          problemSolved: "Replaces fragile C memory management with automatic garbage collection, strong typing, and checked/unchecked exceptions.",
-          whatLearn: "Bytecode execution, constructors/this/super, polymorphism, interfaces, exception hierarchy, ArrayList/LinkedList/HashSet/TreeSet, threads, generics, streams.",
-          realLife: "Standardized electrical plugs (interfaces) working across different appliances (classes).",
+          whyStudy: "Teaches platform-independent OOP design, type-safe collections, concurrency, and structured error handling.",
+          problemSolved: "Adds bytecode portability, garbage collection, and checked/unchecked exceptions.",
+          whatLearn: "Bytecode, constructors, polymorphism, interfaces, exceptions, Collections, threads, generics, streams.",
+          realLife: "Standardized power plugs working across appliances.",
           prereq: "C programming and basic OOP concepts.",
-          unitFlow: "Unit 1 (Basics & Control) -> Unit 2 (Classes & Methods) -> Unit 3 (Inheritance, Packages, Interfaces & Exceptions) -> Unit 4 (Autoboxing, java.lang & Collections) -> Unit 5 (Threads, Generics & I/O).",
-          examTypes: "Output tracing, method overriding/dynamic dispatch, exception propagation, collection comparisons, thread synchronization, generic classes.",
+          unitFlow: "Unit 1 -> Unit 2 -> Unit 3 -> Unit 4 -> Unit 5",
+          examTypes: "Output tracing, overriding, exception propagation, collections, synchronization, generics.",
           highWeightage: "Unit 2 (25%), Unit 3 (25%), Unit 5 (20%).",
-          studyTip: "Trace compile-time vs runtime binding separately for fields, static methods, and instance methods."
+          studyTip: "Separate compile-time binding from runtime dynamic dispatch."
         },
         units: [
-          { num: 1, title: "Introduction to Java, Data Types, Operators & Control", weightage: 15, hours: 7, pdfPage: 26, summary: "Bytecode, JVM/JDK, literals, variables, operators, short-circuit logic, type casting, control/loop statements.", difficultTopics: ["1.1"], topics: [
-            { id: "1.1", title: "Bytecode, JVM, Primitives, Operators & Control Flow", pdfWording: "Java's Magic: The Bytecode, JDK, OOP, Keywords, Identifiers, Primitive Types, Literals, Operators, Short Circuit Logical Operators, Type Conversion, Control Statements, Enhanced for Loop", pdfPage: 26, status: "complete", learn: { whatIs: "javac compiles Java source into platform-neutral bytecode executed by the JVM.", realLife: "Writing sheet music once and playing it on any orchestra.", steps: ["javac -> .class bytecode", "JVM verifies & executes/JIT-compiles"] }, exam: { definition: "Bytecode is the intermediate architecture-neutral instruction set generated by the Java compiler for JVM execution.", marks4: "&& vs & short-circuiting + primitive vs reference types." }, diagramType: "none", code: "if (obj != null && obj.length() > 0) { /* safe */ }", output: "Avoids NullPointerException", example: "&& skips the right operand when the left operand is false.", mistakes: ["Confusing JVM (runtime engine) with JDK (development kit)."], keywords: ["Bytecode", "JVM", "Short-circuit", "Enhanced for"], mcq: { q: "Which operator guarantees short-circuit evaluation?", opts: ["&", "|", "&&", "^"], ans: 2, exp: "&& stops evaluating the right-hand side if the left is false." } }
+          { num: 1, title: "Introduction to Java, Data Types, Operators & Control", weightage: 15, pdfPage: 26, summary: "Bytecode, JVM/JDK, literals, variables, operators, short-circuit logic, control flow.", difficultTopics: ["1.1"], topics: [
+            { id: "1.1", title: "Bytecode, JVM, Primitives, Operators & Control Flow", pdfWording: "Bytecode, JDK, Primitive Types, Short Circuit Logical Operators, Control Statements", pdfPage: 26, status: "complete", oneLiner: "Java compiles to portable bytecode for the JVM and uses short-circuit operators to guard expressions.", learn: { whatIs: "javac produces .class bytecode run by JVM.", realLife: "Sheet music played on any orchestra.", steps: ["Compile .java -> .class", "Execute on JVM"] }, exam: { definition: "Bytecode is platform-neutral intermediate instructions for JVM execution.", marks4: "&& vs & short-circuiting." }, diagramType: "none", codeLang: "Java", code: "if (text != null && !text.isEmpty()) {\n    System.out.println(text.toUpperCase());\n}", output: "Safe null-guarded output", example: "&& skips evaluation when left side is false.", mistakes: ["Confusing JVM with JDK."], keywords: ["Bytecode", "JVM", "Short-circuit"], mcq: { q: "Which operator guarantees short-circuit evaluation?", opts: ["&", "|", "&&", "^"], ans: 2, exp: "&& stops if the left operand is false." } }
           ]},
-          { num: 2, title: "Class Fundamentals & Methods", weightage: 25, hours: 10, pdfPage: 27, summary: "Classes, objects, references, constructors, new, garbage collection, this, access modifiers, overloading, recursion, static, nested classes, varargs.", difficultTopics: ["2.1"], topics: [
-            { id: "2.1", title: "Classes, Constructors, this, static, Overloading & Varargs", pdfWording: "Class Fundamentals, Objects, Reference Variables, Constructors, new, Garbage Collection, this, Access Modifiers, Overloading, Recursion, static, Nested and Inner Classes, Varargs", pdfPage: 27, status: "partial", learn: { whatIs: "Classes are blueprints; constructors initialize objects; static members belong to the class; overloading shares names with different parameter lists.", realLife: "Blueprint vs built houses.", steps: ["Allocate object on heap", "Run init blocks & constructor", "Return reference"] }, exam: { definition: "Method overloading is compile-time polymorphism where multiple methods in a class share a name with distinct parameter lists.", marks7: "Constructor overloading + this() chaining + static vs instance." }, diagramType: "none", code: "class Box { int w; Box(int w) { this.w = w; } }", output: "Initialized object reference", example: "Varargs (int... nums) must be the last parameter in a method signature.", mistakes: ["Thinking return type alone overloads a method."], keywords: ["Constructor", "this", "static", "Varargs", "GC"], mcq: { q: "Can static methods directly access non-static instance fields?", opts: ["Yes", "No, without an object reference", "Only in main", "Only if final"], ans: 1, exp: "Instance fields require an object instance." } }
+          { num: 2, title: "Class Fundamentals & Methods", weightage: 25, pdfPage: 27, summary: "Classes, objects, constructors, GC, this, access modifiers, overloading, static, nested classes, varargs.", difficultTopics: ["2.1"], topics: [
+            { id: "2.1", title: "Classes, Constructors, this, static, Overloading & Varargs", pdfWording: "Class Fundamentals, Constructors, Garbage Collection, this, Overloading, static, Varargs", pdfPage: 27, status: "partial", oneLiner: "Classes define object blueprints, constructors initialize state, static members belong to the class, and overloading varies parameters.", learn: { whatIs: "Objects live on the heap and are initialized by constructors.", realLife: "Blueprint vs built houses.", steps: ["Allocate object", "Run constructor", "Return reference"] }, exam: { definition: "Method overloading is compile-time polymorphism with distinct parameter lists.", marks7: "Constructor chaining + static vs instance." }, diagramType: "none", codeLang: "Java", code: "class Box {\n    int width;\n    Box(int width) {\n        this.width = width;\n    }\n}", output: "Initialized Box object", example: "Varargs must be the last parameter.", mistakes: ["Thinking return type alone overloads."], keywords: ["Constructor", "this", "static", "Varargs"], mcq: { q: "Can static methods directly access instance fields?", opts: ["Yes", "No, without an object", "Only in main", "If final"], ans: 1, exp: "Instance fields require an object reference." } }
           ]},
-          { num: 3, title: "Inheritance, Packages, Interfaces & Exception Handling", weightage: 25, hours: 10, pdfPage: 27, summary: "super, overriding, dynamic dispatch, abstract, final, Object, packages, interfaces (default/static/private), try/catch/finally/throw/throws.", difficultTopics: ["3.1"], topics: [
-            { id: "3.1", title: "Inheritance, Interfaces, Packages & Exception Handling", pdfWording: "Inheritance, super, Method Overriding, Abstract Classes, final, Object Class, Packages, Interfaces, Exception Hierarchy, try, catch, finally, throw, throws, Custom Exceptions", pdfPage: 27, status: "partial", learn: { whatIs: "Inheritance reuses code; interfaces define contracts; exceptions separate normal flow from error handling.", realLife: "Circuit breaker tripping to a safe handler.", steps: ["Match overriding method at runtime", "Catch specific exceptions before general ones", "Execute finally cleanup"] }, exam: { definition: "Dynamic method dispatch resolves overridden instance methods using the actual object type at runtime.", marks7: "Abstract class vs interface + checked vs unchecked exceptions + finally." }, diagramType: "none", code: "try { risk(); } catch (IOException e) { log(e); } finally { close(); }", output: "Guaranteed cleanup", example: "In Java, classes support single inheritance; interfaces support multiple type inheritance.", mistakes: ["Catching Exception before IOException (unreachable catch block)."], keywords: ["Overriding", "Dynamic dispatch", "Interface", "finally", "throws"], mcq: { q: "Which exception type must be declared or caught at compile time?", opts: ["RuntimeException", "Checked exception", "Error", "ArithmeticException"], ans: 1, exp: "Checked exceptions are verified by the compiler." } }
+          { num: 3, title: "Inheritance, Packages, Interfaces & Exception Handling", weightage: 25, pdfPage: 27, summary: "super, overriding, abstract, final, Object, packages, interfaces, try/catch/finally/throw/throws.", difficultTopics: ["3.1"], topics: [
+            { id: "3.1", title: "Inheritance, Interfaces, Packages & Exception Handling", pdfWording: "Inheritance, super, Method Overriding, Abstract Classes, Packages, Interfaces, Exception Handling", pdfPage: 27, status: "partial", oneLiner: "Inheritance and interfaces enable polymorphism, while try/catch/finally handles runtime errors cleanly.", learn: { whatIs: "Dynamic dispatch picks overridden methods at runtime.", realLife: "Circuit breaker tripping safely.", steps: ["Match runtime type", "Catch specific -> general", "Run finally"] }, exam: { definition: "Dynamic method dispatch resolves overridden instance methods at runtime.", marks7: "Abstract vs interface + exception hierarchy." }, diagramType: "none", codeLang: "Java", code: "try {\n    riskyOperation();\n} catch (Exception e) {\n    System.out.println(e.getMessage());\n} finally {\n    cleanup();\n}", output: "Guaranteed cleanup", example: "Catch subclasses before superclasses.", mistakes: ["Unreachable catch blocks."], keywords: ["Overriding", "Interface", "finally", "throws"], mcq: { q: "Which block always runs (when entered) for cleanup?", opts: ["catch", "finally", "throw", "assert"], ans: 1, exp: "finally executes cleanup after try/catch." } }
           ]},
-          { num: 4, title: "Autoboxing, java.lang & Collection Framework", weightage: 15, hours: 8, pdfPage: 28, summary: "Wrappers, autoboxing/unboxing, String, StringBuffer, Comparable, Collection, List, Set, SortedSet, ArrayList, LinkedList, ListIterator, HashSet, TreeSet.", difficultTopics: ["4.1"], topics: [
-            { id: "4.1", title: "Autoboxing, String/StringBuffer & Collections", pdfWording: "Autoboxing, Type Wrappers, String, StringBuffer, Comparable, Collection, List, Set, SortedSet, ArrayList, LinkedList, ListIterator, HashSet, TreeSet", pdfPage: 28, status: "partial", learn: { whatIs: "Wrapper classes box primitives into objects; String is immutable while StringBuffer is mutable/synchronized; Collections provide dynamic data structures.", realLife: "Shopping list (List) vs unique badge set (Set).", steps: ["Box primitive -> Integer", "Pick List/Set implementation", "Iterate with iterator/for-each"] }, exam: { definition: "Autoboxing is automatic conversion by the compiler between primitive types and their corresponding wrapper classes.", marks7: "String vs StringBuffer + ArrayList vs LinkedList + HashSet vs TreeSet." }, diagramType: "none", code: "List<String> list = new ArrayList<>();\nlist.add(\"GTU\");", output: "Ordered dynamic collection", example: "TreeSet stores elements in sorted order using Comparable/Comparator.", mistakes: ["Using == instead of equals() for String content."], keywords: ["Autoboxing", "StringBuffer", "ArrayList", "HashSet", "TreeSet"], mcq: { q: "Which collection disallows duplicate elements and maintains sorted order?", opts: ["ArrayList", "HashSet", "TreeSet", "Vector"], ans: 2, exp: "TreeSet implements NavigableSet/SortedSet with ordering." } }
+          { num: 4, title: "Autoboxing, java.lang & Collection Framework", weightage: 15, pdfPage: 28, summary: "Wrappers, autoboxing, String, StringBuffer, Comparable, ArrayList, LinkedList, HashSet, TreeSet.", difficultTopics: ["4.1"], topics: [
+            { id: "4.1", title: "Autoboxing, String/StringBuffer & Collections", pdfWording: "Autoboxing, Type Wrappers, String, StringBuffer, Collection, ArrayList, LinkedList, HashSet, TreeSet", pdfPage: 28, status: "partial", oneLiner: "Wrapper classes box primitives for Collections, while List, Set, and TreeSet manage ordered or unique elements.", learn: { whatIs: "String is immutable; StringBuffer is mutable/synchronized.", realLife: "Shopping list vs unique badge set.", steps: ["Box primitive", "Choose List/Set", "Iterate"] }, exam: { definition: "Autoboxing converts primitives to wrapper objects automatically.", marks7: "String vs StringBuffer + Collections comparison." }, diagramType: "none", codeLang: "Java", code: "List<String> subjects = new ArrayList<>();\nsubjects.add(\"C\");\nsubjects.add(\"Java\");", output: "[C, Java]", example: "TreeSet keeps elements sorted.", mistakes: ["Using == instead of equals()."], keywords: ["Autoboxing", "ArrayList", "HashSet", "TreeSet"], mcq: { q: "Which collection stores unique sorted elements?", opts: ["ArrayList", "HashSet", "TreeSet", "Vector"], ans: 2, exp: "TreeSet maintains sorted unique elements." } }
           ]},
-          { num: 5, title: "Multithreading, Generics & I/O Streams", weightage: 20, hours: 10, pdfPage: 28, summary: "Thread, Runnable, priorities, synchronization, generic classes/type parameters, byte & character streams, try-with-resources.", difficultTopics: ["5.1"], topics: [
-            { id: "5.1", title: "Multithreading, Generics & I/O Streams", pdfWording: "Multithreaded Programming, Thread, Runnable, Priorities, Synchronization, Generics, Byte Streams, Character Streams, File I/O, Automatically Closing a File", pdfPage: 28, status: "partial", learn: { whatIs: "Threads enable concurrent tasks; generics add compile-time type safety; streams read/write bytes (binary) or characters (text).", realLife: "Multiple checkout lanes sharing one cash register (synchronized).", steps: ["Create thread/Runnable", "Synchronize shared state", "Use streams & close resources"] }, exam: { definition: "Synchronization controls concurrent thread access to shared resources to prevent race conditions.", marks7: "Thread vs Runnable + synchronized method/block + byte vs character streams." }, diagramType: "none", code: "class Box<T> { private T val; T get() { return val; } }", output: "Type-safe generic container", example: "InputStream/OutputStream handle bytes; Reader/Writer handle characters.", mistakes: ["Calling run() directly instead of start() to spawn a thread."], keywords: ["Runnable", "synchronized", "Generics", "Stream", "Deadlock"], mcq: { q: "Which method actually schedules a new OS/JVM thread?", opts: ["run()", "start()", "init()", "resume()"], ans: 1, exp: "start() creates the thread context and invokes run()." } }
+          { num: 5, title: "Multithreading, Generics & I/O Streams", weightage: 20, pdfPage: 28, summary: "Thread, Runnable, synchronization, generics, byte & character streams.", difficultTopics: ["5.1"], topics: [
+            { id: "5.1", title: "Multithreading, Generics & I/O Streams", pdfWording: "Multithreading, Synchronization, Generics, Byte Streams, Character Streams", pdfPage: 28, status: "partial", oneLiner: "Threads run concurrently with synchronization, generics enforce compile-time types, and streams handle byte/character I/O.", learn: { whatIs: "Synchronization prevents race conditions on shared state.", realLife: "Multiple lanes sharing one register.", steps: ["Create thread", "Synchronize", "Close streams"] }, exam: { definition: "Synchronization coordinates thread access to shared resources.", marks7: "Thread vs Runnable + generics + streams." }, diagramType: "none", codeLang: "Java", code: "class Box<T> {\n    private T value;\n    T getValue() { return value; }\n}", output: "Type-safe generic box", example: "Call start(), not run(), to start a thread.", mistakes: ["Calling run() directly."], keywords: ["Runnable", "synchronized", "Generics", "Stream"], mcq: { q: "Which method schedules a new thread?", opts: ["run()", "start()", "init()", "sleep()"], ans: 1, exp: "start() creates the thread and calls run()." } }
           ]}
         ]
       },
       {
         id: "WTP",
+        order: 5,
+        pdfFileName: "5.pdf",
         name: "Web Technology Project",
-        code: "MC01094051",
         examDate: "2027-01-06T10:30:00+05:30",
         examLabel: "6 Jan 2027",
         pdfPages: "35–38 (PDF pp. 35–38)",
@@ -687,114 +755,156 @@
           whatIs: "Covers HTML/XHTML/HTML5/DHTML, CSS & JavaScript, AngularJS SPAs, PHP fundamentals, and the Laravel MVC framework.",
           whyStudy: "Builds full-stack web literacy from markup and DOM scripting to server-side routing, templating, and ORM.",
           problemSolved: "Structures interactive frontends and maintainable backend applications.",
-          whatLearn: "Tags/forms/validation, Box Model & selectors, JS DOM events, AngularJS routing/directives, PHP forms/strings/control flow, Laravel Artisan/Blade/Eloquent/Auth.",
-          realLife: "Storefront signage (HTML), paint/layout (CSS), interactive buttons (JS/AngularJS), cash desk & inventory (PHP/Laravel).",
+          whatLearn: "Tags/forms, Box Model, JS DOM events, AngularJS routing/directives, PHP forms, Laravel Artisan/Blade/Eloquent/Auth.",
+          realLife: "Storefront signage (HTML), layout (CSS), interactivity (JS/AngularJS), backend (PHP/Laravel).",
           prereq: "Basic computer knowledge.",
-          unitFlow: "Unit 1 (HTML/XHTML/HTML5/DHTML) -> Unit 2 (CSS & JS) -> Unit 3 (AngularJS) -> Unit 4 (PHP) -> Unit 5 (Laravel).",
-          examTypes: "Markup/form snippets, Box Model diagrams, JS/AngularJS directives, PHP form handling, Laravel routing/Blade/Eloquent.",
-          highWeightage: "Unit 2 (30%, ~21 est. marks) and Unit 5 (30%, ~21 est. marks). Note: PDF omits subject code on WTP header; timetable lists MC01094051.",
-          studyTip: "Keep AngularJS (1.x) distinct from modern Angular, and note Laravel version-specific terms from the syllabus."
+          unitFlow: "Unit 1 -> Unit 2 -> Unit 3 -> Unit 4 -> Unit 5",
+          examTypes: "Forms, Box Model diagrams, JS/AngularJS directives, PHP forms, Laravel routing/Blade/Eloquent.",
+          highWeightage: "Unit 2 (30%), Unit 5 (30%).",
+          studyTip: "Keep AngularJS (1.x) separate from modern Angular."
         },
         units: [
-          { num: 1, title: "HTML, XHTML, HTML5 & DHTML", weightage: 15, hours: 6, pdfPage: 36, summary: "Document structure, meta/title/body, tags, forms, XHTML validation, block vs inline, HTML5, DHTML.", difficultTopics: ["1.1"], topics: [
-            { id: "1.1", title: "HTML, Forms, XHTML Validation, HTML5 & DHTML", pdfWording: "HTML, Tags and Attributes, HTML File Structure, Meta, Title, Body, Common HTML Tags, Forms, XHTML: HTML Validator, Block and Inline Elements, HTML5, DHTML", pdfPage: 36, status: "complete", learn: { whatIs: "HTML structures web documents; XHTML enforces strict XML-like rules; HTML5 adds semantic/form features; DHTML combines HTML, CSS, JS, and DOM.", realLife: "Document outline with headings, tables, and intake forms.", steps: ["Declare doctype", "Add head metadata", "Structure body & forms"] }, exam: { definition: "XHTML is a stricter XML-based reformulation of HTML requiring lowercase tags, closed elements, and proper nesting.", marks4: "Block vs inline elements + GET vs POST form methods." }, diagramType: "none", code: "<form method=\"post\" action=\"/submit\">\n  <input type=\"email\" required />\n</form>", output: "Validated form payload", example: "<div> is block-level; <span> and <a> are inline.", mistakes: ["Leaving <input> or <br> unclosed in strict XHTML notes."], keywords: ["XHTML", "Semantic HTML5", "DHTML", "Block/Inline"], mcq: { q: "Which attribute requires a non-empty value before HTML5 form submit?", opts: ["novalidate", "required", "readonly", "autofocus"], ans: 1, exp: "required enforces client-side presence validation." } }
+          { num: 1, title: "HTML, XHTML, HTML5 & DHTML", weightage: 15, pdfPage: 36, summary: "Structure, tags, forms, XHTML validation, block vs inline, HTML5, DHTML.", difficultTopics: ["1.1"], topics: [
+            { id: "1.1", title: "HTML, Forms, XHTML Validation, HTML5 & DHTML", pdfWording: "HTML, Tags, Forms, XHTML Validator, Block and Inline Elements, HTML5, DHTML", pdfPage: 36, status: "complete", oneLiner: "HTML and HTML5 structure documents and forms, while XHTML enforces strict XML-like validation rules.", learn: { whatIs: "Separates structure, validation, and dynamic DOM updates.", realLife: "Intake form with required fields.", steps: ["Declare doctype", "Add head/body", "Validate form"] }, exam: { definition: "XHTML is an XML-based reformulation of HTML requiring well-formed tags.", marks4: "Block vs inline + GET vs POST." }, diagramType: "none", codeLang: "HTML", code: "<form method=\"post\" action=\"/submit\">\n  <input type=\"email\" required />\n  <button type=\"submit\">Send</button>\n</form>", output: "Validated form submission", example: "div is block-level; span is inline.", mistakes: ["Leaving tags unclosed in XHTML notes."], keywords: ["XHTML", "HTML5", "DHTML"], mcq: { q: "Which attribute requires a non-empty value before submit?", opts: ["readonly", "required", "novalidate", "disabled"], ans: 1, exp: "required enforces client-side presence validation." } }
           ]},
-          { num: 2, title: "CSS & JavaScript", weightage: 30, hours: 12, pdfPage: 36, summary: "CSS declarations, selectors, Box Model, padding, float/clear, z-index; JS syntax, scope, objects, regex, DOM events.", difficultTopics: ["2.1"], topics: [
-            { id: "2.1", title: "CSS Box Model, Selectors & JavaScript DOM Events", pdfWording: "CSS Declarations, Selectors, Box Model Concept, Padding, Float and Clear, Z-Index, JavaScript Syntax, Scope, Objects (Math, String, Date), Regular Expressions, DOM Event Handling", pdfPage: 36, status: "complete", learn: { whatIs: "CSS styles layout using the Box Model (content, padding, border, margin); JS manipulates the DOM in response to events.", realLife: "Framed picture (content, mat/padding, frame/border, wall gap/margin).", steps: ["Select elements", "Apply box/stacking rules", "Attach event listeners"] }, exam: { definition: "The CSS Box Model describes rectangular boxes generated for elements: content, padding, border, and margin.", marks7: "Box Model diagram + float/clear + z-index stacking + JS event handling." }, diagramType: "boxmodel", code: ".card { padding: 16px; border: 1px solid #cbd5e1; margin: 12px; }", output: "Layered box layout", example: "z-index only applies to positioned elements (relative, absolute, fixed, sticky).", mistakes: ["Expecting z-index to work on position: static."], keywords: ["Box Model", "Selector", "z-index", "DOM Event", "RegExp"], mcq: { q: "Which CSS property clears floated elements on both sides?", opts: ["float:none", "clear:both", "z-index:0", "overflow:hidden"], ans: 1, exp: "clear:both moves the element below left and right floats." } }
+          { num: 2, title: "CSS & JavaScript", weightage: 30, pdfPage: 36, summary: "CSS declarations, selectors, Box Model, float/clear, z-index; JS syntax, scope, objects, regex, DOM events.", difficultTopics: ["2.1"], topics: [
+            { id: "2.1", title: "CSS Box Model, Selectors & JavaScript DOM Events", pdfWording: "CSS Selectors, Box Model, Float and Clear, Z-Index, JavaScript, DOM Event Handling", pdfPage: 36, status: "complete", oneLiner: "The CSS Box Model sizes elements via content, padding, border, and margin, while JS reacts to DOM events.", learn: { whatIs: "Controls box spacing, stacking, and interactive events.", realLife: "Framed picture on a wall.", steps: ["Select elements", "Apply box/z-index", "Bind events"] }, exam: { definition: "Box Model layers are content, padding, border, and margin.", marks7: "Box Model diagram + float/clear + z-index." }, diagramType: "boxmodel", codeLang: "CSS", code: ".card {\n  padding: 16px;\n  border: 1px solid #cbd5e1;\n  margin: 12px;\n}", output: "Layered box layout", example: "z-index applies to positioned elements.", mistakes: ["Expecting z-index on static elements."], keywords: ["Box Model", "z-index", "DOM Event"], mcq: { q: "Which CSS property clears floats on both sides?", opts: ["float:none", "clear:both", "z-index:0", "display:flex"], ans: 1, exp: "clear:both moves below left and right floats." } }
           ]},
-          { num: 3, title: "AngularJS", weightage: 10, hours: 8, pdfPage: 36, summary: "SPA, modules, controllers, $routeProvider, ng-disabled, ng-show, ng-hide, ng-click, form validation.", difficultTopics: ["3.1"], topics: [
-            { id: "3.1", title: "AngularJS Modules, Controllers, ngRoute & Directives", pdfWording: "Single page application using AngularJS, module, controller, $routeProvider, ng-disabled, ng-show, ng-hide, ng-click, Forms", pdfPage: 36, status: "partial", learn: { whatIs: "AngularJS (1.x) is a JavaScript MVC/MVVM framework for SPAs using modules, controllers, directives, and ngRoute.", realLife: "Swapping views inside a single shell without full page reloads.", steps: ["angular.module(...)", "Define controller/$scope", "Configure $routeProvider"] }, exam: { definition: "ngRoute provides client-side routing via $routeProvider to map URLs to templates and controllers.", marks4: "ng-show vs ng-hide + AngularJS (1.x) vs modern Angular." }, diagramType: "none", code: "var app = angular.module('gtuApp', ['ngRoute']);", output: "SPA module initialized", example: "ng-show toggles CSS display; ng-click binds click handlers.", mistakes: ["Conflating AngularJS 1.x with TypeScript-based Angular (2+)."], keywords: ["ngRoute", "$routeProvider", "Directive", "SPA"], mcq: { q: "Which service configures routes in AngularJS ngRoute?", opts: ["$http", "$routeProvider", "$timeout", "$compile"], ans: 1, exp: "$routeProvider maps routes to views/controllers." } }
+          { num: 3, title: "AngularJS", weightage: 10, pdfPage: 36, summary: "SPA, modules, controllers, $routeProvider, directives, form validation.", difficultTopics: ["3.1"], topics: [
+            { id: "3.1", title: "AngularJS Modules, Controllers, ngRoute & Directives", pdfWording: "Single page application, module, controller, $routeProvider, ng-show, ng-hide, ng-click", pdfPage: 36, status: "partial", oneLiner: "AngularJS (1.x) builds SPAs using modules, controllers, directives, and $routeProvider routing.", learn: { whatIs: "Swaps views inside a single shell.", realLife: "Tab switching without full reload.", steps: ["Create module", "Define controller", "Configure route"] }, exam: { definition: "ngRoute maps URLs to views/controllers via $routeProvider.", marks4: "ng-show vs ng-hide + AngularJS vs Angular." }, diagramType: "none", codeLang: "JavaScript", code: "const app = angular.module(\"gtuApp\", [\"ngRoute\"]);", output: "AngularJS module initialized", example: "ng-click binds click actions.", mistakes: ["Confusing AngularJS 1.x with modern Angular."], keywords: ["ngRoute", "$routeProvider", "SPA"], mcq: { q: "Which service configures routes in ngRoute?", opts: ["$http", "$routeProvider", "$scope", "$parse"], ans: 1, exp: "$routeProvider configures client routes." } }
           ]},
-          { num: 4, title: "Introduction to PHP", weightage: 15, hours: 6, pdfPage: 36, summary: "PHP syntax, SFTP, variables, quotes, forms, error reporting, numbers, strings, control structures.", difficultTopics: ["4.1"], topics: [
-            { id: "4.1", title: "PHP Variables, Quotes, Forms, Strings & Control Structures", pdfWording: "PHP Syntax, SFTP, Variables, Quotation Marks, Forms, Error Reporting, Numbers, Strings, Control Structures", pdfPage: 36, status: "partial", learn: { whatIs: "PHP runs on the server to generate HTML, process $_GET/$_POST forms, and manipulate strings and numbers.", realLife: "Order counter preparing a custom receipt before handing it over.", steps: ["Receive form data", "Validate & sanitize", "Render response"] }, exam: { definition: "Double-quoted strings in PHP parse variables and escape sequences; single-quoted strings treat content mostly literally.", marks4: "Single vs double quotes + $_GET vs $_POST + error_reporting." }, diagramType: "none", code: "$name = htmlspecialchars($_POST['name'] ?? '', ENT_QUOTES, 'UTF-8');", output: "Escaped output", example: "Always escape user input before echoing into HTML to mitigate XSS.", mistakes: ["Trusting raw $_POST values without validation/escaping."], keywords: ["$_POST", "Interpolation", "Sanitization", "Control flow"], mcq: { q: "Which superglobal collects HTTP POST form fields in PHP?", opts: ["$_ENV", "$_POST", "$_SERVER", "$_COOKIE"], ans: 1, exp: "$_POST holds variables submitted via POST." } }
+          { num: 4, title: "Introduction to PHP", weightage: 15, pdfPage: 36, summary: "PHP syntax, SFTP, variables, quotes, forms, error reporting, numbers, strings, control structures.", difficultTopics: ["4.1"], topics: [
+            { id: "4.1", title: "PHP Variables, Quotes, Forms, Strings & Control Structures", pdfWording: "PHP Syntax, Variables, Quotation Marks, Forms, Error Reporting, Strings, Control Structures", pdfPage: 36, status: "partial", oneLiner: "PHP processes GET/POST forms on the server, interpolates double-quoted strings, and must escape output.", learn: { whatIs: "Server-side scripting for dynamic HTML.", realLife: "Order counter printing a receipt.", steps: ["Read input", "Validate/escape", "Render HTML"] }, exam: { definition: "Double-quoted strings parse variables; single-quoted strings are mostly literal.", marks4: "Single vs double quotes + $_GET vs $_POST." }, diagramType: "none", codeLang: "PHP", code: "$name = htmlspecialchars($_POST[\"name\"] ?? \"\", ENT_QUOTES, \"UTF-8\");\necho $name;", output: "Escaped output", example: "Always escape user input before echoing.", mistakes: ["Trusting raw $_POST data."], keywords: ["$_POST", "Escaping", "Control flow"], mcq: { q: "Which superglobal reads POST form fields in PHP?", opts: ["$_ENV", "$_POST", "$_SERVER", "$_FILES"], ans: 1, exp: "$_POST holds HTTP POST data." } }
           ]},
-          { num: 5, title: "Introduction to Laravel", weightage: 30, hours: 13, pdfPage: 37, summary: "Artisan, Tinker, routing/controllers, CSRF, Blade, Elixir/front-end, validation, Eloquent ORM, migrations, seeding, Auth.", difficultTopics: ["5.1"], topics: [
-            { id: "5.1", title: "Laravel Artisan, Routing, Blade, Validation, Eloquent & Auth", pdfWording: "Artisan, Tinker, Router and Controllers, Route Model Binding, CSRF, Blade, Elixir, Pagination, Form Requests, Eloquent, Migration, Seeding, Auth", pdfPage: 37, status: "partial", learn: { whatIs: "Laravel is a PHP MVC framework offering CLI tooling (Artisan/Tinker), expressive routing, Blade templates, and Eloquent ORM.", realLife: "Pre-built chassis and wiring harness for web apps.", steps: ["Define route/controller", "Validate request", "Query via Eloquent", "Render Blade view"] }, exam: { definition: "CSRF protection verifies per-session tokens on state-changing requests; Eloquent maps database tables to Active Record models.", marks7: "MVC flow + {{ }} vs {!! !!} + migrations/seeding + Auth." }, diagramType: "none", code: "Route::get('/students/{id}', [StudentController::class, 'show']);", output: "Routed controller action", example: "{{ $x }} escapes HTML; {!! $x !!} outputs raw HTML (syllabus note: Elixir reflects older Laravel docs).", mistakes: ["Using {!! !!} on untrusted input.", "Omitting @csrf on POST forms."], keywords: ["Artisan", "Blade", "Eloquent", "CSRF", "Migration"], mcq: { q: "In Blade templates, which syntax escapes output by default?", opts: ["{!! $var !!}", "{{ $var }}", "@php $var @endphp", "<% $var %>"], ans: 1, exp: "{{ }} escapes HTML entities automatically." } }
+          { num: 5, title: "Introduction to Laravel", weightage: 30, pdfPage: 37, summary: "Artisan, Tinker, routing/controllers, CSRF, Blade, Elixir, validation, Eloquent ORM, migrations, seeding, Auth.", difficultTopics: ["5.1"], topics: [
+            { id: "5.1", title: "Laravel Artisan, Routing, Blade, Validation, Eloquent & Auth", pdfWording: "Artisan, Tinker, Router, Controllers, CSRF, Blade, Elixir, Eloquent, Migration, Seeding, Auth", pdfPage: 37, status: "partial", oneLiner: "Laravel structures PHP apps with MVC routing, Artisan CLI, Blade templates, CSRF protection, and Eloquent ORM.", learn: { whatIs: "MVC framework for database-driven web apps.", realLife: "Pre-built chassis and wiring harness.", steps: ["Route -> Controller", "Validate", "Eloquent", "Blade"] }, exam: { definition: "CSRF tokens verify state-changing requests; Eloquent maps tables to models.", marks7: "MVC + {{ }} vs {!! !!} + migrations/Auth." }, diagramType: "none", codeLang: "PHP (Laravel)", code: "Route::get(\"/students/{id}\", [StudentController::class, \"show\"]);", output: "Routed controller action", example: "{{ $x }} escapes HTML; {!! $x !!} outputs raw HTML.", mistakes: ["Omitting @csrf on POST forms."], keywords: ["Artisan", "Blade", "Eloquent", "CSRF"], mcq: { q: "Which Blade syntax escapes output by default?", opts: ["{!! $x !!}", "{{ $x }}", "@php", "<% %>"], ans: 1, exp: "{{ }} escapes HTML automatically." } }
           ]}
         ]
       }
     ];
 
+    const HINGLISH_MAP = {
+      "Dashboard": "Dashboard (Main Page)",
+      "Understanding": "Samajhna",
+      "Simple English": "Asaan Hinglish",
+      "Exam-Ready": "Exam ke liye Ready",
+      "Weightage": "Marks Weightage",
+      "Syllabus Coverage Audit Matrix": "Syllabus Coverage Audit Matrix (Unit-wise)"
+    };
+
     const GLOSSARY = [
       ["Bytecode", "Platform-neutral intermediate instructions executed by the JVM."],
       ["BCNF", "Boyce-Codd Normal Form; every non-trivial FD determinant must be a superkey."],
       ["CSRF", "Cross-Site Request Forgery; mitigated in Laravel using request tokens."],
-      ["Deadlock", "Cyclic resource waiting where two or more threads/transactions cannot proceed."],
-      ["EER", "Enhanced Entity-Relationship model adding specialization, generalization, and categories."],
+      ["Deadlock", "Cyclic resource waiting where threads/transactions cannot proceed."],
+      ["EER", "Enhanced ER model adding specialization, generalization, and categories."],
       ["Linker", "Combines object files and library symbols into an executable (PDF typo: 'Liker')."],
-      ["RTL", "Register Transfer Language describing data transfers and microoperations."],
-      ["Serializability", "Concurrency correctness criterion equivalent to some serial schedule."]
+      ["RTL", "Register Transfer Language describing register transfers and microoperations."],
+      ["Serializability", "Concurrency correctness criterion equivalent to a serial schedule."]
     ];
 
     const defaultState = () => ({
       theme: "light",
       fontSize: 16,
+      lang: "en",
       mode: "learn",
       view: "dashboard",
       selectedSubjectId: null,
       selectedUnitNum: null,
       selectedTopicId: null,
-      dailyHours: 4,
-      topicStatus: {}, // key: "SUBJ:unit.topic" -> Not Started | Learning | Studied | Needs Revision | Mastered
       bookmarks: [],
       notes: {},
-      recent: [],
       testHistory: [],
-      plannerDone: {},
-      recallLog: {}
+      plannerDone: {}
     });
 
     let state = loadState();
-    let sessionSeconds = 0;
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        return { ...defaultState(), ...JSON.parse(raw) };
-      } catch {
-        return defaultState();
-      }
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch { return defaultState(); }
     }
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+    }
+
+    function tLabel(enText) {
+      if (state.lang !== "hinglish") return enText;
+      return HINGLISH_MAP[enText] || enText;
+    }
+
+    function hinglishNote(text) {
+      if (state.lang !== "hinglish") return "";
+      return `<div class="callout" style="font-size:0.84rem"><strong>Hinglish note:</strong> ${escapeHtml(text)} — exam me clean English likhna best hai.</div>`;
     }
 
     function topicKey(subId, topicId) { return `${subId}:${topicId}`; }
-    function getStatus(subId, topicId) { return state.topicStatus[topicKey(subId, topicId)] || "Not Started"; }
-
     function allTopicsFlat() {
       const out = [];
       SYLLABUS_DATA.forEach(s => s.units.forEach(u => u.topics.forEach(t => out.push({ sub: s, unit: u, topic: t }))));
       return out;
     }
-
-    function calcUnitCompletion(sub, unit) {
-      const total = unit.topics.length || 1;
-      const done = unit.topics.filter(t => ["Studied", "Mastered"].includes(getStatus(sub.id, t.id))).length;
-      return Math.round((done / total) * 100);
-    }
-
-    function calcSubjectWeightedCompletion(sub) {
-      let weighted = 0;
-      sub.units.forEach(u => { weighted += (calcUnitCompletion(sub, u) * u.weightage) / 100; });
-      return Math.round(weighted * 10) / 10;
-    }
-
-    function calcOverallMastery() {
-      const flat = allTopicsFlat();
-      if (!flat.length) return 0;
-      const scoreMap = { "Not Started": 0, "Learning": 0.25, "Needs Revision": 0.5, "Studied": 0.75, "Mastered": 1 };
-      const sum = flat.reduce((acc, item) => acc + (scoreMap[getStatus(item.sub.id, item.topic.id)] || 0), 0);
-      return Math.round((sum / flat.length) * 100);
-    }
-
     function formatCountdown(iso) {
       const diff = new Date(iso).getTime() - Date.now();
-      if (diff <= 0) return "Exam day / started";
+      if (diff <= 0) return "Exam day";
       const d = Math.floor(diff / 86400000);
       const h = Math.floor((diff % 86400000) / 3600000);
       return `${d}d ${h}h`;
+    }
+
+    function downloadSubjectSyllabusPdf(sub) {
+      // Generates a clean downloadable syllabus brief file named 1.pdf .. 5.pdf (offline fallback without external libs)
+      const lines = [
+        `GTU MCA SEM 1 - ${sub.name} (Exam Order #${sub.order})`,
+        `Exam Date: ${sub.examLabel} (${TIMETABLE_META.examWindow})`,
+        `Syllabus Pages: ${sub.pdfPages}`,
+        "",
+        ...sub.units.map(u => `Unit ${u.num}: ${u.title} [${u.weightage}% | ~${((u.weightage*70)/100).toFixed(1)}M]\n  ${u.summary}`)
+      ].join("\n");
+      const blob = new Blob([lines], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = sub.pdfFileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${sub.pdfFileName} (${sub.name})`);
+    }
+
+    function copyText(text, label = "Copied") {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(label);
+    }
+
+    function youtubeSearchUrl(subName, topicTitle) {
+      return "https://www.youtube.com/results?search_query=" + encodeURIComponent(`${subName} ${topicTitle} GTU MCA`);
+    }
+
+    function highlightCode(code) {
+      let s = escapeHtml(code);
+      s = s.replace(/(\/\*[\s\S]*?\*\/|\/\/.*$)/gm, '<span class="cmt">$1</span>');
+      s = s.replace(/("(?:\\.|[^"\\])*")/g, '<span class="str">$1</span>');
+      s = s.replace(/\b(int|double|char|void|return|if|else|for|while|do|switch|case|break|continue|struct|class|public|private|static|final|try|catch|finally|SELECT|FROM|WHERE|NOT|EXISTS|AND|OR)\b/g, '<span class="kw">$1</span>');
+      return s;
     }
 
     function navigate(view, subId = null, unitNum = null, topicId = null) {
@@ -802,40 +912,60 @@
       if (subId !== null) state.selectedSubjectId = subId;
       if (unitNum !== null) state.selectedUnitNum = unitNum;
       if (topicId !== null) state.selectedTopicId = topicId;
-      if (view === "topic" && subId && topicId) {
-        const k = topicKey(subId, topicId);
-        state.recent = [k, ...state.recent.filter(x => x !== k)].slice(0, 8);
-        if (!state.topicStatus[k]) state.topicStatus[k] = "Learning";
+      saveState();
+      closeMobileSidebar();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleSidebar() {
+      if (window.innerWidth <= 900) {
+        const app = document.getElementById("app");
+        const bd = document.getElementById("sidebar-backdrop");
+        const open = app.classList.toggle("sidebar-open");
+        bd.classList.toggle("open", open);
+      } else {
+        document.getElementById("app").classList.toggle("sidebar-collapsed");
       }
+    }
+    function closeMobileSidebar() {
+      document.getElementById("app").classList.remove("sidebar-open");
+      document.getElementById("sidebar-backdrop").classList.remove("open");
+    }
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
       saveState();
       render();
     }
-
-    function toggleSidebar() { document.getElementById("app").classList.toggle("sidebar-collapsed"); }
-    function toggleTheme() {
-      state.theme = state.theme === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", state.theme);
+    function toggleLang() {
+      state.lang = state.lang === "en" ? "hinglish" : "en";
       saveState();
+      render();
+      showToast(state.lang === "hinglish" ? "Hinglish notes enabled" : "English mode enabled");
     }
     function adjustFont(delta) {
       state.fontSize = Math.min(22, Math.max(13, state.fontSize + delta));
-      document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
       saveState();
+      render();
     }
-    function toggleFocusMode() { document.getElementById("app").classList.toggle("focus-mode"); }
+    function toggleFocusMode() {
+      closeMobileSidebar();
+      document.getElementById("app").classList.toggle("focus-mode");
+    }
 
     function renderSidebar() {
-      const el = document.getElementById("sidebar-subjects");
-      el.innerHTML = SYLLABUS_DATA.map(s => `
+      const sorted = [...SYLLABUS_DATA].sort((a, b) => a.order - b.order);
+      document.getElementById("sidebar-subjects").innerHTML = sorted.map(s => `
         <button class="nav-btn ${state.view === "subject" && state.selectedSubjectId === s.id ? "active" : ""}"
           onclick="navigate('subject','${s.id}')">
-          <span>${s.code} · ${s.name.split(" ")[0]}</span>
+          <span>${s.order}. ${s.name}</span>
           <span class="badge">${s.examLabel.split(" ")[0]}</span>
         </button>
       `).join("");
       document.querySelectorAll(".nav-btn[data-view]").forEach(b => {
         b.classList.toggle("active", b.dataset.view === state.view);
       });
+      document.getElementById("lang-btn").textContent = state.lang === "en" ? "EN -> Hinglish" : "Hinglish -> EN";
     }
 
     function renderBreadcrumbs() {
@@ -899,61 +1029,42 @@
 
     function renderDashboard() {
       const flat = allTopicsFlat();
-      const completed = flat.filter(x => ["Studied", "Mastered"].includes(getStatus(x.sub.id, x.topic.id))).length;
-      const revCount = flat.filter(x => getStatus(x.sub.id, x.topic.id) === "Needs Revision").length;
-      const coveragePct = Math.round((flat.filter(x => x.topic.status === "complete").length / flat.length) * 100);
-      const personalPct = Math.round((completed / flat.length) * 100);
-      const masteryPct = calcOverallMastery();
-
-      const nextExam = [...SYLLABUS_DATA].sort((a, b) => new Date(a.examDate) - new Date(b.examDate))[0];
-      const highWeightIncomplete = [];
-      SYLLABUS_DATA.forEach(s => s.units.forEach(u => {
-        if (u.weightage >= 20 && calcUnitCompletion(s, u) < 100) {
-          highWeightIncomplete.push({ s, u, est: ((u.weightage * 70) / 100).toFixed(1) });
-        }
-      }));
+      const fullCount = flat.filter(x => x.topic.status === "complete").length;
+      const coveragePct = Math.round((fullCount / flat.length) * 100);
+      const sorted = [...SYLLABUS_DATA].sort((a, b) => a.order - b.order);
 
       return `
-        <div class="card" style="margin-bottom:16px">
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center">
-            <div>
-              <h1 style="margin:0;font-size:1.5rem;color:var(--navy)">GTU MCA SEM 1 – Complete Theory Mastery &amp; Exam Preparation</h1>
-              <div style="color:var(--muted);font-size:0.9rem">
-                ${TIMETABLE_META.university} · ${TIMETABLE_META.academicYear} · ${TIMETABLE_META.examWindow} · External 70M + Internal 30M
-              </div>
-            </div>
-            <div class="callout warn" style="margin:0;max-width:420px;font-size:0.84rem">
-              <strong>Planning Disclaimer:</strong> Estimated marks = Weightage × 70 ÷ 100 (approximate planning values, not guaranteed exam marks). Syllabus content coverage is explicitly audited below.
-            </div>
+        <div class="card" style="margin-bottom:14px">
+          <h1 style="margin:0 0 4px;font-size:1.45rem;color:var(--navy)">GTU MCA SEM 1 – Complete Theory Mastery &amp; Exam Preparation</h1>
+          <div style="color:var(--muted);font-size:0.88rem">
+            ${TIMETABLE_META.university} · ${TIMETABLE_META.academicYear} · ${TIMETABLE_META.examWindow} · External 70M + Internal 30M
           </div>
+          ${hinglishNote("Har subject card me exam-order syllabus download (1.pdf se 5.pdf) aur topic page me 1-line copy + YouTube search diya gaya hai.")}
         </div>
 
-        <div class="grid grid-4" style="margin-bottom:18px">
+        <div class="grid grid-4" style="margin-bottom:16px">
           <div class="card"><div class="kpi-label">Subjects / Units</div><div class="kpi-val">5 / 25</div><div class="kpi-label">${flat.length} registered topics</div></div>
-          <div class="card"><div class="kpi-label">Full-Lesson Coverage</div><div class="kpi-val">${coveragePct}%</div><div class="kpi-label">See Audit tab for per-topic status</div></div>
-          <div class="card"><div class="kpi-label">Personal Completion</div><div class="kpi-val">${personalPct}%</div><div class="kpi-label">${completed} done · ${flat.length - completed} left · ${revCount} revision</div></div>
-          <div class="card"><div class="kpi-label">Overall Mastery</div><div class="kpi-val">${masteryPct}%</div><div class="kpi-label">Next: ${nextExam.code} (${formatCountdown(nextExam.examDate)})</div></div>
+          <div class="card"><div class="kpi-label">Full-Lesson Depth</div><div class="kpi-val">${coveragePct}%</div><div class="kpi-label">Audit tab shows exact status</div></div>
+          <div class="card"><div class="kpi-label">Bookmarks</div><div class="kpi-val">${state.bookmarks.length}</div><div class="kpi-label">Saved locally</div></div>
+          <div class="card"><div class="kpi-label">Next Exam</div><div class="kpi-val">${sorted[0].examLabel}</div><div class="kpi-label">${sorted[0].name} (${formatCountdown(sorted[0].examDate)})</div></div>
         </div>
 
-        <h2 style="margin:0 0 10px">Five MCA Semester 1 Subjects</h2>
-        <div class="grid grid-3" style="margin-bottom:20px">
-          ${SYLLABUS_DATA.map(s => {
+        <h2 style="margin:0 0 10px">Five MCA Semester 1 Subjects (Exam Order)</h2>
+        <div class="grid grid-3" style="margin-bottom:18px">
+          ${sorted.map(s => {
             const totalT = s.units.reduce((a, u) => a + u.topics.length, 0);
-            const doneT = s.units.reduce((a, u) => a + u.topics.filter(t => ["Studied", "Mastered"].includes(getStatus(s.id, t.id))).length, 0);
-            const prog = calcSubjectWeightedCompletion(s);
+            const bookmarkedT = s.units.reduce((a, u) => a + u.topics.filter(t => state.bookmarks.includes(topicKey(s.id, t.id))).length, 0);
             return `
               <div class="card">
-                <div style="display:flex;justify-content:space-between;gap:8px">
-                  <span class="badge">${s.code}</span>
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <span class="badge">Exam #${s.order}</span>
                   <span class="badge amber">${s.examLabel} · ${formatCountdown(s.examDate)}</span>
                 </div>
-                <h3 style="margin:10px 0 4px">${s.name}</h3>
-                <div style="font-size:0.84rem;color:var(--muted)">5 Units · ${doneT}/${totalT} topics studied · PDF ${s.pdfPages}</div>
-                <div class="progress-bar"><div class="progress-fill" style="width:${prog}%"></div></div>
-                <div style="font-size:0.84rem;margin-bottom:10px">Weighted Progress: <strong>${prog}%</strong></div>
-                <div style="display:flex;flex-wrap:wrap;gap:6px">
+                <h3 style="margin:8px 0 4px">${s.name}</h3>
+                <div style="font-size:0.84rem;color:var(--muted);margin-bottom:10px">5 Units · ${totalT} topics · ${bookmarkedT} bookmarked</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
                   <button class="btn sm primary" onclick="navigate('subject','${s.id}')">Start Learning</button>
-                  <button class="btn sm" onclick="navigate('revision')">Quick Revision</button>
+                  <button class="btn sm" onclick="downloadSubjectSyllabusPdf(SYLLABUS_DATA.find(x=>x.id==='${s.id}'))">Syllabus (${s.pdfFileName})</button>
                   <button class="btn sm" onclick="navigate('tests')">Subject Test</button>
                 </div>
               </div>
@@ -961,26 +1072,21 @@
           }).join("")}
         </div>
 
-        <div class="grid grid-2">
-          <div class="card">
-            <h3>Today's Recommended Study Plan</h3>
-            <p style="font-size:0.88rem;color:var(--muted)">Prioritized by upcoming exam date and official unit weightage (full syllabus remains in planner).</p>
-            ${highWeightIncomplete.slice(0, 5).map((item, i) => `
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
-                <span><strong>${i + 1}. ${item.s.code} U${item.u.num}:</strong> ${item.u.title} <span class="badge">${item.u.weightage}% (~${item.est}M)</span></span>
-                <button class="btn sm" onclick="navigate('unit','${item.s.id}',${item.u.num})">Open</button>
-              </div>
-            `).join("")}
-          </div>
-          <div class="card">
-            <h3>Bookmarks, Recent &amp; Exam Schedule</h3>
-            <div style="font-size:0.88rem;margin-bottom:10px">
-              <strong>Bookmarks (${state.bookmarks.length}):</strong> ${state.bookmarks.length ? state.bookmarks.join(", ") : "None yet."}
-            </div>
+        <div class="card">
+          <h3>Examination Timetable</h3>
+          <div class="table-wrap">
             <table>
-              <thead><tr><th>Date</th><th>Code</th><th>Subject</th><th>Time</th></tr></thead>
+              <thead><tr><th>Order</th><th>Date</th><th>Subject</th><th>Syllabus File</th><th>Time</th></tr></thead>
               <tbody>
-                ${SYLLABUS_DATA.map(s => `<tr><td>${s.examLabel}</td><td>${s.code}</td><td>${s.name}</td><td>10:30–13:00</td></tr>`).join("")}
+                ${sorted.map(s => `
+                  <tr>
+                    <td>${s.order}</td>
+                    <td>${s.examLabel}</td>
+                    <td><a href="javascript:void(0)" onclick="navigate('subject','${s.id}')">${s.name}</a></td>
+                    <td><button class="btn sm" onclick="downloadSubjectSyllabusPdf(SYLLABUS_DATA.find(x=>x.id==='${s.id}'))">${s.pdfFileName}</button></td>
+                    <td>10:30 AM – 1:00 PM</td>
+                  </tr>
+                `).join("")}
               </tbody>
             </table>
           </div>
@@ -992,52 +1098,38 @@
       const sub = SYLLABUS_DATA.find(s => s.id === state.selectedSubjectId) || SYLLABUS_DATA[0];
       const ov = sub.overview;
       return `
-        <div class="card" style="margin-bottom:16px">
-          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <span class="badge">${sub.code}</span>
-            <span class="badge amber">Exam: ${sub.examLabel} (${formatCountdown(sub.examDate)})</span>
+        <div class="card" style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center">
+            <span class="badge">Exam #${sub.order} · ${sub.examLabel} (${formatCountdown(sub.examDate)})</span>
+            <button class="btn sm primary" onclick="downloadSubjectSyllabusPdf(SYLLABUS_DATA.find(x=>x.id==='${sub.id}'))">Download ${sub.pdfFileName}</button>
           </div>
           <h1 style="margin:8px 0">${sub.name}</h1>
-          <div class="grid grid-2" style="font-size:0.92rem">
-            <div><strong>1. What is it?</strong> ${ov.whatIs}</div>
-            <div><strong>2. Why study?</strong> ${ov.whyStudy}</div>
-            <div><strong>3. Problem solved:</strong> ${ov.problemSolved}</div>
-            <div><strong>4. What you'll learn:</strong> ${ov.whatLearn}</div>
-            <div><strong>5. Real-life example:</strong> ${ov.realLife}</div>
-            <div><strong>6. Prerequisites:</strong> ${ov.prereq}</div>
-            <div><strong>7. Unit connections:</strong> ${ov.unitFlow}</div>
-            <div><strong>8. Exam question types:</strong> ${ov.examTypes}</div>
-            <div><strong>9. High weightage:</strong> ${ov.highWeightage}</div>
-            <div><strong>10. Study strategy:</strong> ${ov.studyTip}</div>
-          </div>
-          <div class="svg-box" style="margin-top:14px">
-            <strong>Subject Unit Roadmap</strong>
-            <svg viewBox="0 0 760 72">
-              ${sub.units.map((u, idx) => {
-                const x = 18 + idx * 148;
-                return `<rect x="${x}" y="12" width="132" height="46" rx="8" fill="${u.weightage >= 25 ? '#3730a3' : '#0f294a'}"/>
-                  <text x="${x + 66}" y="32" fill="#fff" font-size="11" text-anchor="middle">Unit ${u.num} (${u.weightage}%)</text>
-                  <text x="${x + 66}" y="48" fill="#cbd5e1" font-size="10" text-anchor="middle">~${((u.weightage*70)/100).toFixed(1)}M · ${u.hours}h</text>`;
-              }).join("")}
-            </svg>
+          <div class="grid grid-2" style="font-size:0.9rem">
+            <div><strong>What is it?</strong> ${ov.whatIs}</div>
+            <div><strong>Why study?</strong> ${ov.whyStudy}</div>
+            <div><strong>Problem solved:</strong> ${ov.problemSolved}</div>
+            <div><strong>What you'll learn:</strong> ${ov.whatLearn}</div>
+            <div><strong>Real-life example:</strong> ${ov.realLife}</div>
+            <div><strong>Prerequisites:</strong> ${ov.prereq}</div>
+            <div><strong>Unit connections:</strong> ${ov.unitFlow}</div>
+            <div><strong>Exam question types:</strong> ${ov.examTypes}</div>
+            <div><strong>High weightage:</strong> ${ov.highWeightage}</div>
+            <div><strong>Study strategy:</strong> ${ov.studyTip}</div>
           </div>
         </div>
 
         <h2>Select a Unit (Ascending Order)</h2>
         <div class="grid grid-2">
           ${sub.units.map(u => {
-            const comp = calcUnitCompletion(sub, u);
             const est = ((u.weightage * 70) / 100).toFixed(1);
             return `
               <div class="card">
-                <div style="display:flex;justify-content:space-between">
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
                   <strong>Unit ${u.num}</strong>
-                  <span class="badge">${u.weightage}% (~${est}M est.) · ${u.hours}h</span>
+                  <span class="badge">${u.weightage}% (~${est}M est.)</span>
                 </div>
                 <h3 style="margin:6px 0">${u.title}</h3>
                 <p style="font-size:0.88rem;color:var(--muted)">${u.summary}</p>
-                <div class="progress-bar"><div class="progress-fill" style="width:${comp}%"></div></div>
-                <div style="font-size:0.84rem;margin-bottom:10px">Topics: ${u.topics.length} · Completion: ${comp}%</div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   <button class="btn sm primary" onclick="navigate('unit','${sub.id}',${u.num})">Start Unit</button>
                   <button class="btn sm" onclick="navigate('revision')">Revision</button>
@@ -1055,33 +1147,33 @@
       const unit = sub.units.find(u => u.num === state.selectedUnitNum) || sub.units[0];
       const est = ((unit.weightage * 70) / 100).toFixed(1);
       return `
-        <div class="card" style="margin-bottom:16px">
+        <div class="card" style="margin-bottom:14px">
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <span class="badge">${sub.code} · Unit ${unit.num}</span>
-            <span class="badge amber">Weightage: ${unit.weightage}% (~${est}M est.) · ${unit.hours} hrs · PDF p.${unit.pdfPage}</span>
+            <span class="badge">${sub.name} · Unit ${unit.num}</span>
+            <span class="badge amber">Weightage: ${unit.weightage}% (~${est}M est.) · PDF p.${unit.pdfPage}</span>
           </div>
           <h1 style="margin:8px 0">${unit.title}</h1>
           <p>${unit.summary}</p>
-          <div style="font-size:0.88rem;color:var(--muted)"><strong>Recommended sequence:</strong> ${unit.topics.map(t => t.id).join(" -> ")} · <strong>Conceptually hard:</strong> ${unit.difficultTopics.join(", ") || "None marked"}</div>
         </div>
 
         <div class="card">
           <h3>Table of Contents (Official Syllabus Order)</h3>
-          <table>
-            <thead><tr><th>ID</th><th>Topic</th><th>Original PDF Wording</th><th>Page</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>
-              ${unit.topics.map(t => `
-                <tr>
-                  <td><strong>${t.id}</strong></td>
-                  <td>${t.title}</td>
-                  <td style="font-size:0.83rem">${t.pdfWording}</td>
-                  <td>${t.pdfPage}</td>
-                  <td><span class="badge">${getStatus(sub.id, t.id)}</span></td>
-                  <td><button class="btn sm primary" onclick="navigate('topic','${sub.id}',${unit.num},'${t.id}')">Open Lesson</button></td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Topic</th><th>Original PDF Wording</th><th>Page</th><th>Action</th></tr></thead>
+              <tbody>
+                ${unit.topics.map(t => `
+                  <tr>
+                    <td><strong>${t.id}</strong></td>
+                    <td>${t.title}</td>
+                    <td style="font-size:0.83rem">${t.pdfWording}</td>
+                    <td>${t.pdfPage}</td>
+                    <td><button class="btn sm primary" onclick="navigate('topic','${sub.id}',${unit.num},'${t.id}')">Open Lesson</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
         </div>
       `;
     }
@@ -1092,7 +1184,7 @@
       const topic = unit.topics.find(t => t.id === state.selectedTopicId) || unit.topics[0];
       const k = topicKey(sub.id, topic.id);
       const isBookmarked = state.bookmarks.includes(k);
-      const isLearn = state.mode === "learn";
+      const isExam = state.mode === "exam";
 
       const allU = unit.topics;
       const idx = allU.findIndex(t => t.id === topic.id);
@@ -1103,68 +1195,78 @@
         <div class="card">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center">
             <div>
-              <span class="badge">${sub.code} · Unit ${unit.num} · Topic ${topic.id}</span>
-              <span class="badge ${topic.status === "complete" ? "green" : "amber"}">${topic.status === "complete" ? "Full Lesson" : "Core Exam Summary"}</span>
+              <span class="badge">${sub.name} · Unit ${unit.num} · Topic ${topic.id}</span>
               <span class="badge">PDF p.${topic.pdfPage}</span>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
               <div class="mode-switch">
-                <button class="${isLearn ? "active" : ""}" onclick="setMode('learn')">Learn Mode</button>
-                <button class="${!isLearn ? "active" : ""}" onclick="setMode('exam')">Exam Mode</button>
+                <button class="${!isExam ? "active" : ""}" onclick="setMode('learn')">Learn Mode</button>
+                <button class="${isExam ? "active" : ""}" onclick="setMode('exam')">Exam Mode</button>
               </div>
               <button class="btn sm" onclick="toggleBookmark('${k}')">${isBookmarked ? "Bookmarked" : "Bookmark"}</button>
-              <select style="width:auto" onchange="setTopicStatus('${k}', this.value)">
-                ${["Not Started","Learning","Studied","Needs Revision","Mastered"].map(st => `<option ${getStatus(sub.id, topic.id) === st ? "selected" : ""}>${st}</option>`).join("")}
-              </select>
+              <a class="btn sm" target="_blank" rel="noopener noreferrer" href="${youtubeSearchUrl(sub.name, topic.title)}">YouTube Search</a>
             </div>
           </div>
 
           <h1 style="margin:10px 0 4px">${topic.id} ${topic.title}</h1>
           <div style="font-size:0.84rem;color:var(--muted)"><strong>PDF Wording:</strong> ${topic.pdfWording}</div>
 
-          <div class="lesson-section">
-            <h3>A. What is it? &amp; B. Real-life Example</h3>
-            <p>${topic.learn.whatIs}</p>
-            <div class="callout"><strong>Real-life analogy:</strong> ${topic.learn.realLife}</div>
+          <div class="callout ok" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div><strong>One-Line Summary:</strong> ${escapeHtml(topic.oneLiner)}</div>
+            <button class="btn sm" onclick="copyText('${escapeAttr(topic.oneLiner)}', 'One-line copied')">Copy 1-Line</button>
           </div>
 
-          <div class="lesson-section">
-            <h3>C. Technical Definition &amp; D. Why is it needed?</h3>
-            <p>${topic.exam.definition}</p>
-          </div>
+          ${hinglishNote(topic.oneLiner)}
 
-          <div class="lesson-section">
-            <h3>E. How does it work? &amp; F. Detailed Theory</h3>
-            <ol>${topic.learn.steps.map(s => `<li>${s}</li>`).join("")}</ol>
-            <p>${topic.example}</p>
-          </div>
+          ${!isExam ? `
+            <div class="lesson-section">
+              <h3>Learn Mode – Simple Explanation &amp; Analogy</h3>
+              <p>${topic.learn.whatIs}</p>
+              <div class="callout"><strong>Real-life analogy:</strong> ${topic.learn.realLife}</div>
+              <ol>${topic.learn.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+            </div>
+          ` : `
+            <div class="lesson-section">
+              <h3>Exam Mode – Formal Definition &amp; Marks Structure</h3>
+              <p><strong>Definition:</strong> ${topic.exam.definition}</p>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Format</th><th>Exam-Ready Answer</th></tr></thead>
+                  <tbody>
+                    ${Object.entries(topic.exam).filter(([key]) => key !== "definition").map(([key, val]) => `<tr><td><strong>${key}</strong></td><td>${val}</td></tr>`).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `}
 
           ${renderDiagram(topic.diagramType)}
 
           <div class="lesson-section">
-            <h3>H. Syntax / Formula &amp; I. Code / Example</h3>
-            <pre><code>${escapeHtml(topic.code)}</code></pre>
-            <div style="font-size:0.88rem"><strong>Expected Output / Note:</strong> ${escapeHtml(topic.output)}</div>
+            <h3>Structured Example &amp; Code</h3>
+            <div class="code-block">
+              <div class="code-header">
+                <span>${escapeHtml(topic.codeLang)}</span>
+                <button class="btn sm" onclick="copyText(decodeURIComponent('${encodeURIComponent(topic.code)}'), 'Code copied')">Copy Code</button>
+              </div>
+              <pre><code>${highlightCode(topic.code)}</code></pre>
+            </div>
+            <div style="font-size:0.88rem"><strong>Expected Output / Result:</strong> ${escapeHtml(topic.output)}</div>
+            <p style="margin-top:6px"><strong>Explanation:</strong> ${topic.example}</p>
           </div>
 
           <div class="lesson-section">
-            <h3>M. Common Mistakes &amp; N. Exam-Ready Answers</h3>
+            <h3>Common Mistakes &amp; Keywords</h3>
             <ul>${topic.mistakes.map(m => `<li>${m}</li>`).join("")}</ul>
-            <table>
-              <thead><tr><th>Format</th><th>Exam-Ready Guidance</th></tr></thead>
-              <tbody>
-                ${Object.entries(topic.exam).filter(([k]) => k !== "definition").map(([k, v]) => `<tr><td><strong>${k}</strong></td><td>${v}</td></tr>`).join("")}
-              </tbody>
-            </table>
+            <div style="margin-top:8px">${topic.keywords.map(kw => `<span class="badge">${kw}</span>`).join(" ")}</div>
           </div>
 
           <div class="lesson-section">
-            <h3>O. Quick Revision &amp; P. Check Your Understanding</h3>
-            <div style="margin-bottom:8px">${topic.keywords.map(kw => `<span class="badge">${kw}</span>`).join(" ")}</div>
-            <div class="callout ok">
+            <h3>Quick Check</h3>
+            <div class="callout">
               <strong>MCQ:</strong> ${topic.mcq.q}
               <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
-                ${topic.mcq.opts.map((o, i) => `<button class="btn sm" onclick="checkMcq('${k}', ${i}, ${topic.mcq.ans}, '${escapeAttr(topic.mcq.exp)}')">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}
+                ${topic.mcq.opts.map((o, i) => `<button class="btn sm" onclick="checkMcq(${i}, ${topic.mcq.ans}, '${escapeAttr(topic.mcq.exp)}')">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}
               </div>
               <div id="mcq-feedback" style="margin-top:8px;font-size:0.88rem"></div>
             </div>
@@ -1172,10 +1274,10 @@
 
           <div class="lesson-section">
             <h3>Personal Notes</h3>
-            <textarea rows="3" placeholder="Write your handwritten-style summary for this topic..." oninput="saveNote('${k}', this.value)">${escapeHtml(state.notes[k] || "")}</textarea>
+            <textarea rows="3" placeholder="Write your handwritten-style summary..." oninput="saveNote('${k}', this.value)">${escapeHtml(state.notes[k] || "")}</textarea>
           </div>
 
-          <div style="display:flex;justify-content:space-between;margin-top:16px">
+          <div style="display:flex;justify-content:space-between;margin-top:16px;gap:8px;flex-wrap:wrap">
             ${prevT ? `<button class="btn" onclick="navigate('topic','${sub.id}',${unit.num},'${prevT.id}')">Prev: ${prevT.id}</button>` : `<span></span>`}
             ${nextT ? `<button class="btn primary" onclick="navigate('topic','${sub.id}',${unit.num},'${nextT.id}')">Next: ${nextT.id}</button>` : `<span></span>`}
           </div>
@@ -1185,31 +1287,29 @@
 
     function renderPlanner() {
       const days = [
-        { date: "2026-12-27", focus: "C (MC01094011) Units 1–3 + dry runs" },
-        { date: "2026-12-28", focus: "C Units 4–5 + Mock Exam" },
-        { date: "2026-12-29", focus: "FCO (MC01094021) K-maps, RTL & Memory" },
-        { date: "2026-12-30", focus: "RDBMS (MC01094031) ER, 1NF–4NF & SQL" },
-        { date: "2026-12-31", focus: "C Final Revision + JAVA/WTP warmup" }
+        { date: "2026-12-27", focus: "Programming with C – Units 1–3" },
+        { date: "2026-12-28", focus: "Programming with C – Units 4–5 & Mock" },
+        { date: "2026-12-29", focus: "Fundamental of Computer Organization – K-maps, RTL & Memory" },
+        { date: "2026-12-30", focus: "Relational Database Management Systems – ER, 1NF–4NF & SQL" },
+        { date: "2026-12-31", focus: "Programming with C Final Revision + Java/Web warmup" }
       ];
       return `
         <div class="card">
-          <h1>Smart Study Planner</h1>
-          <label style="display:block;max-width:260px;margin-bottom:12px">
-            Daily Study Hours:
-            <input type="number" min="1" max="16" value="${state.dailyHours}" onchange="state.dailyHours=+this.value;saveState();render()" />
-          </label>
-          <table>
-            <thead><tr><th>Done</th><th>Date</th><th>Recommended Focus (${state.dailyHours}h/day)</th></tr></thead>
-            <tbody>
-              ${days.map(d => `
-                <tr>
-                  <td><input type="checkbox" ${state.plannerDone[d.date] ? "checked" : ""} onchange="state.plannerDone['${d.date}']=this.checked;saveState()" /></td>
-                  <td>${d.date}</td>
-                  <td>${d.focus}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
+          <h1>Self-Paced Study Checklist</h1>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Done</th><th>Date</th><th>Subject &amp; Units</th></tr></thead>
+              <tbody>
+                ${days.map(d => `
+                  <tr>
+                    <td><input type="checkbox" ${state.plannerDone[d.date] ? "checked" : ""} onchange="state.plannerDone['${d.date}']=this.checked;saveState()" /></td>
+                    <td>${d.date}</td>
+                    <td>${d.focus}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
         </div>
       `;
     }
@@ -1218,36 +1318,41 @@
       const flat = allTopicsFlat();
       return `
         <div class="card">
-          <h1>Revision Hub (Complete · Quick · Last-Minute)</h1>
-          <p class="callout warn">Last-minute sheets are for rapid recall before the exam, not a substitute for full syllabus mastery.</p>
-          <table>
-            <thead><tr><th>Subject</th><th>ID</th><th>Topic</th><th>Key Keywords</th></tr></thead>
-            <tbody>
-              ${flat.map(x => `<tr><td>${x.sub.code}</td><td>${x.topic.id}</td><td><a href="javascript:void(0)" onclick="navigate('topic','${x.sub.id}',${x.unit.num},'${x.topic.id}')">${x.topic.title}</a></td><td>${x.topic.keywords.join(", ")}</td></tr>`).join("")}
-            </tbody>
-          </table>
+          <h1>Revision Hub</h1>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Subject</th><th>Unit</th><th>Topic</th><th>One-Line Summary</th></tr></thead>
+              <tbody>
+                ${flat.map(x => `
+                  <tr>
+                    <td>${x.sub.name}</td>
+                    <td>Unit ${x.unit.num}</td>
+                    <td><a href="javascript:void(0)" onclick="navigate('topic','${x.sub.id}',${x.unit.num},'${x.topic.id}')">${x.topic.id} ${x.topic.title}</a></td>
+                    <td>${x.topic.oneLiner}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
         </div>
       `;
     }
 
     function renderTests() {
-      const flat = allTopicsFlat();
+      const flat = allTopicsFlat().slice(0, 5);
       return `
         <div class="card">
-          <h1>Tests &amp; Model Mock Examinations</h1>
-          <p class="callout warn"><strong>Grading Note:</strong> Offline JavaScript auto-grades objective MCQs only; descriptive 70-mark model papers use self-assessment rubrics and cannot replicate a university examiner.</p>
-          <div id="quiz-box">
-            ${flat.slice(0, 5).map((x, idx) => `
-              <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)">
-                <strong>Q${idx + 1} (${x.sub.code} ${x.topic.id}):</strong> ${x.topic.mcq.q}
-                <div>
-                  ${x.topic.mcq.opts.map((o, oi) => `<label style="margin-right:12px"><input type="radio" name="q${idx}" value="${oi}" /> ${o}</label>`).join("")}
-                </div>
+          <h1>Quick Self-Check Quiz</h1>
+          ${flat.map((x, idx) => `
+            <div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+              <strong>Q${idx + 1} (${x.sub.name} · ${x.topic.id}):</strong> ${x.topic.mcq.q}
+              <div style="margin-top:4px">
+                ${x.topic.mcq.opts.map((o, oi) => `<label style="margin-right:12px;display:inline-block"><input type="radio" name="q${idx}" value="${oi}" /> ${o}</label>`).join("")}
               </div>
-            `).join("")}
-            <button class="btn primary" onclick="gradeSampleQuiz()">Submit Topic/Subject Quiz</button>
-            <div id="quiz-result" style="margin-top:12px;font-weight:600"></div>
-          </div>
+            </div>
+          `).join("")}
+          <button class="btn primary" onclick="gradeSampleQuiz()">Submit Quiz</button>
+          <div id="quiz-result" style="margin-top:12px;font-weight:600"></div>
         </div>
       `;
     }
@@ -1255,38 +1360,49 @@
     function renderGlossary() {
       return `
         <div class="card">
-          <h1>Syllabus Glossary (Simple English)</h1>
-          <table>
-            <thead><tr><th>Term</th><th>Definition</th></tr></thead>
-            <tbody>${GLOSSARY.map(([t, d]) => `<tr><td><strong>${t}</strong></td><td>${d}</td></tr>`).join("")}</tbody>
-          </table>
+          <h1>Syllabus Glossary</h1>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Term</th><th>Definition</th></tr></thead>
+              <tbody>${GLOSSARY.map(([t, d]) => `<tr><td><strong>${t}</strong></td><td>${d}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
         </div>
       `;
     }
 
     function renderCoverage() {
-      const flat = allTopicsFlat();
-      const fullCount = flat.filter(x => x.topic.status === "complete").length;
+      const sorted = [...SYLLABUS_DATA].sort((a, b) => a.order - b.order);
       return `
         <div class="card">
-          <h1>Syllabus Coverage Audit Matrix</h1>
-          <p class="callout ok"><strong>Honest Coverage Status:</strong> ${fullCount} of ${flat.length} registered topics have expanded full lessons; the remaining ${flat.length - fullCount} topics have core exam summaries embedded. Not claiming unverified 100% full-lesson expansion.</p>
-          <table>
-            <thead><tr><th>Subject</th><th>Unit</th><th>ID</th><th>Original PDF Wording</th><th>Page</th><th>Depth</th><th>Status</th></tr></thead>
-            <tbody>
-              ${flat.map(x => `
-                <tr>
-                  <td>${x.sub.code}</td>
-                  <td>${x.unit.num} (${x.unit.weightage}%)</td>
-                  <td>${x.topic.id}</td>
-                  <td style="font-size:0.82rem">${x.topic.pdfWording}</td>
-                  <td>${x.topic.pdfPage}</td>
-                  <td>${x.topic.status}</td>
-                  <td>${getStatus(x.sub.id, x.topic.id)}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
+          <h1>${tLabel("Syllabus Coverage Audit Matrix")}</h1>
+          <p style="color:var(--muted);font-size:0.88rem">Arranged strictly in exam order (1 to 5) and unit order (1 to 5) with official weightage and PDF page references.</p>
+          ${sorted.map(sub => `
+            <div class="lesson-section">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+                <h3 style="margin:0">${sub.order}. ${sub.name} (${sub.examLabel})</h3>
+                <button class="btn sm" onclick="downloadSubjectSyllabusPdf(SYLLABUS_DATA.find(x=>x.id==='${sub.id}'))">Download ${sub.pdfFileName}</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Unit</th><th>Weightage</th><th>Topic ID</th><th>Topic</th><th>PDF Wording</th><th>Page</th><th>Depth</th></tr></thead>
+                  <tbody>
+                    ${sub.units.flatMap(u => u.topics.map(t => `
+                      <tr>
+                        <td>Unit ${u.num}</td>
+                        <td>${u.weightage}%</td>
+                        <td>${t.id}</td>
+                        <td><a href="javascript:void(0)" onclick="navigate('topic','${sub.id}',${u.num},'${t.id}')">${t.title}</a></td>
+                        <td style="font-size:0.82rem">${t.pdfWording}</td>
+                        <td>${t.pdfPage}</td>
+                        <td><span class="badge ${t.status === "complete" ? "green" : "amber"}">${t.status}</span></td>
+                      </tr>
+                    `)).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `).join("")}
         </div>
       `;
     }
@@ -1301,7 +1417,7 @@
             <button class="btn" onclick="window.print()">Print / Save as PDF</button>
             <button class="btn" style="color:var(--red)" onclick="resetProgress()">Reset Progress</button>
           </div>
-          <p style="font-size:0.88rem;color:var(--muted)">All notes, bookmarks, statuses, and quiz results are stored locally in your browser under <code>${STORAGE_KEY}</code>.</p>
+          <p style="font-size:0.88rem;color:var(--muted)">Stored locally in your browser under <code>${STORAGE_KEY}</code>.</p>
         </div>
       `;
     }
@@ -1312,34 +1428,33 @@
       renderSidebar();
       renderBreadcrumbs();
       const c = document.getElementById("view-container");
-      if (state.view === "dashboard") c.innerHTML = renderDashboard();
-      else if (state.view === "subject") c.innerHTML = renderSubject();
-      else if (state.view === "unit") c.innerHTML = renderUnit();
-      else if (state.view === "topic") c.innerHTML = renderTopic();
-      else if (state.view === "planner") c.innerHTML = renderPlanner();
-      else if (state.view === "revision") c.innerHTML = renderRevision();
-      else if (state.view === "tests") c.innerHTML = renderTests();
-      else if (state.view === "glossary") c.innerHTML = renderGlossary();
-      else if (state.view === "coverage") c.innerHTML = renderCoverage();
-      else if (state.view === "data") c.innerHTML = renderData();
+      const views = {
+        dashboard: renderDashboard,
+        subject: renderSubject,
+        unit: renderUnit,
+        topic: renderTopic,
+        planner: renderPlanner,
+        revision: renderRevision,
+        tests: renderTests,
+        glossary: renderGlossary,
+        coverage: renderCoverage,
+        data: renderData
+      };
+      c.innerHTML = (views[state.view] || renderDashboard)();
     }
 
     function setMode(m) { state.mode = m; saveState(); render(); }
     function toggleBookmark(k) {
       state.bookmarks = state.bookmarks.includes(k) ? state.bookmarks.filter(x => x !== k) : [...state.bookmarks, k];
       saveState(); render();
+      showToast(state.bookmarks.includes(k) ? "Bookmarked" : "Removed bookmark");
     }
-    function setTopicStatus(k, val) { state.topicStatus[k] = val; saveState(); render(); }
     function saveNote(k, val) { state.notes[k] = val; saveState(); }
-    function checkMcq(k, chosen, ans, exp) {
+    function checkMcq(chosen, ans, exp) {
       const el = document.getElementById("mcq-feedback");
-      if (chosen === ans) {
-        el.innerHTML = `<span style="color:var(--green)">Correct! ${exp}</span>`;
-        if (state.topicStatus[k] === "Learning" || !state.topicStatus[k]) state.topicStatus[k] = "Studied";
-        saveState();
-      } else {
-        el.innerHTML = `<span style="color:var(--red)">Not quite. ${exp}</span>`;
-      }
+      el.innerHTML = chosen === ans
+        ? `<span style="color:var(--green)">Correct! ${exp}</span>`
+        : `<span style="color:var(--red)">Not quite. ${exp}</span>`;
     }
     function gradeSampleQuiz() {
       const flat = allTopicsFlat().slice(0, 5);
@@ -1350,7 +1465,7 @@
       });
       state.testHistory.push({ date: new Date().toISOString(), score, total: flat.length });
       saveState();
-      document.getElementById("quiz-result").textContent = `Score: ${score} / ${flat.length} (saved to local history)`;
+      document.getElementById("quiz-result").textContent = `Score: ${score} / ${flat.length}`;
     }
     function handleSearch(q) {
       const term = q.trim().toLowerCase();
@@ -1358,7 +1473,7 @@
       const hit = allTopicsFlat().find(x =>
         x.topic.title.toLowerCase().includes(term) ||
         x.topic.pdfWording.toLowerCase().includes(term) ||
-        x.sub.code.toLowerCase().includes(term)
+        x.sub.name.toLowerCase().includes(term)
       );
       if (hit) navigate("topic", hit.sub.id, hit.unit.num, hit.topic.id);
     }
@@ -1375,22 +1490,17 @@
       a.href = URL.createObjectURL(blob);
       a.download = filename;
       a.click();
+      URL.revokeObjectURL(a.href);
     }
     function resetProgress() {
-      if (confirm("Reset all saved progress, notes, bookmarks, and test history?")) {
+      if (confirm("Reset all saved bookmarks, notes, and test history?")) {
         localStorage.removeItem(STORAGE_KEY);
         state = defaultState();
         render();
       }
     }
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
-    function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
-
-    setInterval(() => {
-      sessionSeconds++;
-      const el = document.getElementById("reading-timer");
-      if (el) el.textContent = `Session: ${Math.floor(sessionSeconds / 60)}m`;
-    }, 1000);
+    function escapeAttr(s) { return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
 
     render();
   </script>
